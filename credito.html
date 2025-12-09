@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento de Crédito | Maní Artesanal DeliSnack</title>
+    <meta name="description" content="Consulta el estado de tu pedido al crédito, saldo pendiente y abonos realizados">
+    <style>
+        :root {
+            --primary: #D4A017;
+            --primary-light: #FFD700;
+            --primary-dark: #B8860B;
+            --secondary: #8B4513;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --bg-body: #FFF8E1;
+            --shadow: 0 10px 30px rgba(212, 160, 23, 0.15);
+            --border-radius: 15px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-body);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* BANNER TASA BCV */
+        .exchange-rate-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 12px 0;
+            text-align: center;
+            position: relative;
+            z-index: 99;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .exchange-rate-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .rate-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rate-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .rate-value {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .rate-update {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .btn-update-rate {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-update-rate:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        .rate-loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* BUSCADOR */
+        .search-section {
+            padding: 25px;
+            background: var(--light);
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .search-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .order-input {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .order-input input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 1px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .order-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.1);
+        }
+
+        .order-input input::placeholder {
+            letter-spacing: normal;
+            font-weight: normal;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 160, 23, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        /* RESULTADOS */
+        .results-section {
+            padding: 25px;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .credit-info-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .credit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .credit-header h3 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-vencido {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-item strong {
+            display: block;
+            color: var(--dark);
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .info-item span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* SECCIÓN DE PRODUCTOS COMPRADOS */
+        .products-section {
+            margin: 25px 0;
+        }
+
+        .products-section h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .products-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            background: var(--light);
+        }
+
+        .product-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .product-item:hover {
+            background-color: rgba(212, 160, 23, 0.05);
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .product-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .product-quantity {
+            background: #e3f2fd;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            text-align: center;
+            color: var(--info);
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-weight: bold;
+            color: var(--primary);
+            text-align: right;
+        }
+
+        .product-price-ves {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin-top: 2px;
+        }
+
+        .products-summary {
+            background: linear-gradient(135deg, rgba(212, 160, 23, 0.1) 0%, rgba(139, 69, 19, 0.1) 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .summary-total {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-light);
+        }
+
+        .empty-products {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-products svg {
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        /* MONEDA DUAL */
+        .dual-currency {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .currency-usd {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+
+        .currency-ves {
+            color: var(--secondary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* PROGRESO */
+        .progress-section {
+            margin: 25px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 12px;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .progress-numbers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* HISTORIAL DE PAGOS */
+        .payments-section {
+            margin-top: 30px;
+        }
+
+        .payments-section h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .payments-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            background: var(--light);
+        }
+
+        .payment-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .payment-item {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+        }
+
+        .payment-item:last-child {
+            border-bottom: none;
+        }
+
+        .payment-item.verified {
+            background: rgba(40, 167, 69, 0.05);
+            border-left: 3px solid var(--success);
+        }
+
+        .payment-date {
+            font-weight: 600;
+        }
+
+        .payment-amount {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .payment-method {
+            background: #e3f2fd;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .payment-status {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            color: var(--success);
+        }
+
+        .status-pending {
+            color: var(--warning);
+        }
+
+        .empty-payments {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-payments svg {
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        /* BOTONES DE ACCIÓN */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export, .btn-reminder, .btn-support, .btn-backup {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, var(--success), #1e7e34);
+            color: white;
+        }
+
+        .btn-reminder {
+            background: linear-gradient(135deg, var(--warning), #d39e00);
+            color: white;
+        }
+
+        .btn-support {
+            background: linear-gradient(135deg, var(--info), #117a8b);
+            color: white;
+        }
+
+        .btn-backup {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-export:hover, .btn-reminder:hover, .btn-support:hover, .btn-backup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0.95;
+        }
+
+        /* BACKUP SECTION */
+        .backup-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid var(--info);
+        }
+
+        .backup-section h4 {
+            color: var(--info);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* NOTIFICACIONES */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--success);
+            max-width: 400px;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.info {
+            border-left-color: var(--info);
+        }
+
+        /* LOADING */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ERROR */
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .order-input {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-export, .btn-reminder, .btn-support, .btn-backup {
+                min-width: 100%;
+            }
+            
+            .credit-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .order-badge {
+                align-self: flex-start;
+            }
+            
+            .exchange-rate-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header, .search-section, .results-section {
+                padding: 15px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-item, .payment-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .back-btn {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 15px;
+                width: 100%;
+            }
+        }
+
+        /* ANIMACIONES ADICIONALES */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .highlight {
+            animation: highlight 1s ease;
+        }
+
+        @keyframes highlight {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(255, 255, 0, 0.2); }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- BANNER TASA BCV -->
+        <div class="exchange-rate-banner">
+            <div class="exchange-rate-content">
+                <div class="rate-item">
+                    <span class="rate-label">Tasa BCV:</span>
+                    <span class="rate-value" id="currentRate">
+                        <span class="rate-loading"></span> Cargando...
+                    </span>
+                </div>
+                <div class="rate-item">
+                    <span class="rate-label">Actualizado:</span>
+                    <span class="rate-update" id="rateUpdateTime">-</span>
+                </div>
+                <div class="rate-item">
+                    <button onclick="updateExchangeRate()" class="btn-update-rate">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                        </svg>
+                        Actualizar Tasa
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <header class="header">
+            <button onclick="window.location.href='Maniceria_Cortez.html'" class="back-btn" aria-label="Volver a la web">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+                Volver a la web
+            </button>
+            <h1>Seguimiento de Crédito</h1>
+            <p>Consulta el estado de tu pedido al crédito y tus pagos realizados</p>
+        </header>
+
+        <!-- BUSCADOR -->
+        <section class="search-section">
+            <div class="search-card">
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    Buscar Mi Crédito
+                </h3>
+                <p>Ingresa tu número de orden para consultar el estado de tu crédito.</p>
+                
+                <div class="order-input">
+                    <input type="text" 
+                           id="order-number" 
+                           placeholder="Ej: CR251207-001"
+                           maxlength="15"
+                           autocomplete="off"
+                           autocapitalize="characters"
+                           style="text-transform: uppercase">
+                    <button onclick="buscarCredito()" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        Buscar
+                    </button>
+                </div>
+                
+                <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+                    <strong>¿Dónde encuentro mi número?</strong> Está en el mensaje de WhatsApp que recibiste al hacer el pedido.
+                </p>
+                
+                <div class="action-buttons" style="margin-top: 20px;">
+                    <button onclick="solicitarAyuda()" class="btn btn-info btn-small">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+                        </svg>
+                        Ayuda
+                    </button>
+                    <button onclick="contactarSoporte()" class="btn btn-warning btn-small">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.57c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                        </svg>
+                        Contactar Soporte
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOADING -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Buscando tu información...</p>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-message" id="error-message">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="#721c24" style="margin-bottom: 10px;">
+                <path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
+            </svg>
+            <h4 id="error-title">Crédito no encontrado</h4>
+            <p id="error-detail">No encontramos información con ese número de orden.</p>
+        </div>
+
+        <!-- RESULTADOS -->
+        <section class="results-section" id="results-section">
+            <!-- Aquí se mostrarán los resultados -->
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p><strong>Maní Artesanal DeliSnack</strong> - Sistema de Seguimiento de Crédito</p>
+            <p>© 2026 - Para consultas: WhatsApp +58 412-3991256</p>
+        </footer>
+    </div>
+
+    <!-- NOTIFICACIÓN -->
+    <div class="notification" id="notification">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" id="notification-icon">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+        <span id="notification-message">Operación completada</span>
+    </div>
+
+    <script>
+        // ===== VARIABLES GLOBALES =====
+        let creditoActual = null;
+        let backupRealizado = false;
+        let currentExchangeRate = null;
+
+        // ===== FUNCIONES TASA BCV =====
+        async function fetchBCVRate() {
+            try {
+                const sources = [
+                    {
+                        url: 'https://pydolarve.org/api/v1/dollar?page=bcv',
+                        key: 'monitors.usd.price'
+                    },
+                    {
+                        url: 'https://api.exchangerate-api.com/v4/latest/USD', 
+                        key: 'rates.VES'
+                    },
+                    {
+                        url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 
+                        key: 'usd.ves'
+                    }
+                ];
+                
+                for (const source of sources) {
+                    try {
+                        const response = await fetch(source.url);
+                        if (response.ok) {
+                            const data = await response.json();
+                            const rate = source.key.split('.').reduce((obj, key) => obj?.[key], data);
+                            if (rate) {
+                                return {
+                                    rate: parseFloat(rate),
+                                    timestamp: new Date().toISOString(),
+                                    source: source.url
+                                };
+                            }
+                        }
+                    } catch (e) {
+                        console.log(`API fallo: ${source.url}`);
+                    }
+                }
+
+                throw new Error('Todas las APIs fallaron');
+            } catch (error) {
+                console.error('Error obteniendo tasa BCV:', error);
+                const savedRate = localStorage.getItem('bcvRate');
+                const savedTime = localStorage.getItem('bcvRateTime');
+                
+                if (savedRate && savedTime) {
+                    return {
+                        rate: parseFloat(savedRate),
+                        timestamp: savedTime,
+                        source: 'Almacenamiento local'
+                    };
+                }
+                
+                return {
+                    rate: 40.50,
+                    timestamp: new Date().toISOString(),
+                    source: 'Tasa por defecto'
+                };
+            }
+        }
+
+        async function updateExchangeRate() {
+            try {
+                const newRate = await fetchBCVRate();
+                currentExchangeRate = newRate;
+                
+                localStorage.setItem('bcvRate', newRate.rate.toString());
+                localStorage.setItem('bcvRateTime', newRate.timestamp);
+                
+                updateRateDisplay();
+                
+                if (creditoActual) {
+                    mostrarResultados(creditoActual);
+                }
+                
+                mostrarNotificacion('Tasa BCV actualizada correctamente', 'success');
+            } catch (error) {
+                console.error('Error actualizando tasa:', error);
+                mostrarNotificacion('Error actualizando tasa BCV', 'error');
+            }
+        }
+
+        function getVenezuelaTime() {
+            const now = new Date();
+            const venezuelaOffset = -4 * 60;
+            const localOffset = now.getTimezoneOffset();
+            const venezuelaTime = new Date(now.getTime() + (localOffset - venezuelaOffset) * 60000);
+            
+            return venezuelaTime.toLocaleTimeString('es-VE', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function updateRateDisplay() {
+            const rateElement = document.getElementById('currentRate');
+            const timeElement = document.getElementById('rateUpdateTime');
+            
+            if (currentExchangeRate) {
+                rateElement.innerHTML = `VES ${currentExchangeRate.rate.toFixed(2)}`;
+                timeElement.textContent = getVenezuelaTime();
+            } else {
+                rateElement.innerHTML = '<span class="rate-loading"></span> Cargando...';
+                timeElement.textContent = '-';
+            }
+        }
+
+        function formatPriceVES(priceUSD) {
+            if (!currentExchangeRate) return 'VES --';
+            const priceVES = priceUSD * currentExchangeRate.rate;
+            return `VES ${priceVES.toLocaleString('es-VE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+        }
+
+        // ===== FUNCIONES PRINCIPALES =====
+        function buscarCredito() {
+            const orderInput = document.getElementById('order-number');
+            let orderNumber = orderInput.value.trim().toUpperCase();
+            
+            if (!orderNumber) {
+                mostrarNotificacion('Por favor ingresa un número de orden', 'warning');
+                orderInput.focus();
+                return;
+            }
+            
+            // Normalizar: quitar espacios para validación
+            const orderNumberNormalized = orderNumber.replace(/\s/g, '');
+            
+            // Validar formato CORREGIDO: CR251207-001 o MC251207-001
+            // Formato: 2 letras + 6 dígitos fecha (aammdd) + guión + 3 dígitos secuencia
+            const formatoValido = /^(CR|MC)\d{6}-\d{3}$/.test(orderNumberNormalized);
+            
+            if (!formatoValido) {
+                mostrarNotificacion('Formato inválido. Ejemplo: CR251207-001 (CR + 6 dígitos fecha + - + 3 dígitos)', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('error-message').classList.remove('active');
+            
+            // Simular carga
+            setTimeout(() => {
+                cargarInformacionCredito(orderNumberNormalized);
+            }, 800);
+        }
+
+        function cargarInformacionCredito(orderNumber) {
+            try {
+                // Ocultar loading
+                document.getElementById('loading').classList.remove('active');
+                
+                // Buscar en sistemaCreditos (donde se guardan los créditos)
+                const sistemaCreditos = JSON.parse(localStorage.getItem('sistemaCreditos') || '{"creditos": []}');
+                let credito = sistemaCreditos.creditos.find(c => c.numeroOrden === orderNumber);
+                
+                // Si no encuentra en créditos, buscar en pedidos generales
+                if (!credito) {
+                    const sistemaPedidos = JSON.parse(localStorage.getItem('sistemaPedidos') || '{"pedidos": []}');
+                    const pedido = sistemaPedidos.pedidos.find(p => p.numeroOrden === orderNumber);
+                    
+                    if (pedido && (pedido.tipo === 'credito' || pedido.numeroOrden.startsWith('CR'))) {
+                        // Convertir pedido a formato de crédito
+                        credito = {
+                            ...pedido,
+                            abonos: pedido.abonos || []
+                        };
+                    }
+                }
+                
+                if (!credito) {
+                    mostrarError('Crédito no encontrado', 
+                        'No encontramos información con ese número de orden. Verifica que esté correcto o que el pedido haya sido registrado como crédito.');
+                    return;
+                }
+                
+                // Guardar crédito actual
+                creditoActual = credito;
+                
+                // Hacer backup automático
+                hacerBackupAutomatico(credito);
+                
+                // Mostrar resultados
+                mostrarResultados(credito);
+                
+                // Actualizar URL para compartir
+                actualizarURL(orderNumber);
+                
+                // Mostrar notificación
+                mostrarNotificacion(`Crédito ${orderNumber} cargado correctamente`, 'success');
+                
+            } catch (error) {
+                console.error('Error cargando crédito:', error);
+                mostrarError('Error al cargar información', 
+                    'Ocurrió un error al cargar tu información. Por favor intenta nuevamente.');
+            }
+        }
+
+        // ===== FUNCIÓN PARA MOSTRAR PRODUCTOS =====
+        function mostrarProductosComprados(productos) {
+            if (!productos || productos.length === 0) {
+                return `
+                    <div class="empty-products">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        <h4>No hay información de productos</h4>
+                        <p>No se encontraron detalles de los productos comprados.</p>
+                    </div>
+                `;
+            }
+
+            // Agrupar productos por nombre para contar cantidades
+            const productosAgrupados = {};
+            let subtotalTotal = 0;
+            
+            productos.forEach(producto => {
+                const key = producto.nombre;
+                if (!productosAgrupados[key]) {
+                    productosAgrupados[key] = {
+                        nombre: producto.nombre,
+                        precio: producto.precio,
+                        cantidad: 1,
+                        subtotal: producto.precio
+                    };
+                } else {
+                    productosAgrupados[key].cantidad += 1;
+                    productosAgrupados[key].subtotal = productosAgrupados[key].precio * productosAgrupados[key].cantidad;
+                }
+                subtotalTotal += producto.precio;
+            });
+
+            let productosHTML = '';
+            
+            // Convertir objeto a array para iterar
+            Object.values(productosAgrupados).forEach(producto => {
+                productosHTML += `
+                    <div class="product-item">
+                        <div class="product-name">
+                            ${producto.nombre}
+                        </div>
+                        <div class="product-quantity">
+                            ${producto.cantidad} unidad${producto.cantidad > 1 ? 'es' : ''}
+                        </div>
+                        <div class="product-price">
+                            $${producto.subtotal.toFixed(2)} USD
+                            <div class="product-price-ves">
+                                ${formatPriceVES(producto.subtotal)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Resumen
+            const resumenHTML = `
+                <div class="products-summary">
+                    <div class="summary-row">
+                        <span>Cantidad de productos diferentes:</span>
+                        <span><strong>${Object.keys(productosAgrupados).length}</strong></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total de unidades:</span>
+                        <span><strong>${productos.length}</strong></span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Subtotal productos:</span>
+                        <span>
+                            <strong>$${subtotalTotal.toFixed(2)} USD</strong><br>
+                            <small>${formatPriceVES(subtotalTotal)}</small>
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="products-section">
+                    <h4>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        Productos Comprados
+                    </h4>
+                    <div class="products-list">
+                        ${productosHTML}
+                    </div>
+                    ${resumenHTML}
+                </div>
+            `;
+        }
+
+        function mostrarResultados(credito) {
+            const resultsSection = document.getElementById('results-section');
+            
+            // Calcular valores
+            const hoy = new Date();
+            const fechaPedido = new Date(credito.fecha);
+            const diasTranscurridos = Math.floor((hoy - fechaPedido) / (1000 * 60 * 60 * 24));
+            
+            const totalPagado = credito.abonos ? 
+                credito.abonos.reduce((sum, pago) => sum + pago.monto, 0) : 0;
+            const saldoPendiente = credito.totalUSD - totalPagado;
+            const porcentajePagado = ((totalPagado / credito.totalUSD) * 100).toFixed(1);
+            
+            // Determinar estado
+            let estado = credito.estado;
+            let estadoClass = `status-${estado}`;
+            let estadoText = estado.charAt(0).toUpperCase() + estado.slice(1);
+            
+            if (estado === 'pendiente') {
+                if (diasTranscurridos >= 14) {
+                    estado = 'vencido';
+                    estadoClass = 'status-vencido';
+                    estadoText = 'Vencido';
+                } else if (diasTranscurridos >= 7) {
+                    estadoClass = 'status-pendiente';
+                    estadoText = 'Por Vencer';
+                }
+            }
+            
+            // Formatear número de orden para mostrar (con espacio si es CR o MC)
+            let numeroOrdenDisplay = credito.numeroOrden;
+            if (credito.numeroOrden.startsWith('CR') || credito.numeroOrden.startsWith('MC')) {
+                // Agregar espacio después del prefijo para mejor visualización
+                numeroOrdenDisplay = credito.numeroOrden.replace(/^(CR|MC)/, '$1 ');
+            }
+            
+            // Crear HTML con moneda dual
+            const html = `
+                <div class="credit-info-card">
+                    <div class="credit-header">
+                        <h3>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20 8H4V6h16v2zm-2-6H6v2h12V2zm4 10v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-8c0 1.1.9 2 2 2h16c1.1 0 2 .9 2 2zm-6 4l-6-3.27v6.53L16 16z"/>
+                            </svg>
+                            Información de Tu Crédito
+                        </h3>
+                        <div class="order-badge">${numeroOrdenDisplay}</div>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Cliente</strong>
+                            <span>${credito.cliente}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Teléfono</strong>
+                            <span>${credito.telefono}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Fecha del Pedido</strong>
+                            <span>${new Date(credito.fecha).toLocaleDateString('es-VE', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            })}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Estado</strong>
+                            <span class="status-badge ${estadoClass}">${estadoText}</span>
+                            <small style="display: block; margin-top: 5px; color: #666;">
+                                ${diasTranscurridos} días transcurridos
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <!-- DIRECCIÓN -->
+                    <div class="info-item" style="margin-top: 20px;">
+                        <strong>Dirección de Entrega</strong>
+                        <span>${credito.direccion}</span>
+                        ${credito.notas ? `
+                            <div style="margin-top: 10px;">
+                                <strong>Notas:</strong>
+                                <span style="display: block; color: #666; font-style: italic;">${credito.notas}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                <!-- SECCIÓN DE PRODUCTOS COMPRADOS -->
+                ${mostrarProductosComprados(credito.productos)}
+                
+                <!-- RESUMEN FINANCIERO CON MONEDA DUAL -->
+                <div class="credit-info-card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 20px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                        </svg>
+                        Resumen Financiero
+                    </h3>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Total del Crédito</strong>
+                            <div class="dual-currency">
+                                <span class="currency-usd">$${credito.totalUSD.toFixed(2)} USD</span>
+                                <span class="currency-ves">${formatPriceVES(credito.totalUSD)}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <strong>Total Pagado</strong>
+                            <div class="dual-currency">
+                                <span class="currency-usd" style="color: var(--success);">$${totalPagado.toFixed(2)} USD</span>
+                                <span class="currency-ves">${formatPriceVES(totalPagado)}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <strong>Saldo Pendiente</strong>
+                            <div class="dual-currency">
+                                <span class="currency-usd" style="color: ${saldoPendiente > 0 ? 'var(--danger)' : 'var(--success)'}">
+                                    $${saldoPendiente.toFixed(2)} USD
+                                </span>
+                                <span class="currency-ves">${formatPriceVES(saldoPendiente)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- BARRA DE PROGRESO -->
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span>Progreso de Pago</span>
+                            <span>${porcentajePagado}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${porcentajePagado}%">
+                                <span class="progress-text">${porcentajePagado}% pagado</span>
+                            </div>
+                        </div>
+                        <div class="progress-numbers">
+                            <span>$0</span>
+                            <span>$${totalPagado.toFixed(2)} / $${credito.totalUSD.toFixed(2)}</span>
+                            <span>$${credito.totalUSD.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- HISTORIAL DE PAGOS -->
+                <div class="payments-section">
+                    <h4>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        Historial de Pagos
+                    </h4>
+                    
+                    <div class="payments-list" id="payments-list">
+                        ${credito.abonos && credito.abonos.length > 0 ? 
+                            mostrarHistorialPagos(credito.abonos) : 
+                            mostrarSinPagos()}
+                    </div>
+                </div>
+                
+                <!-- BOTONES DE ACCIÓN -->
+                <div class="action-buttons">
+                    <button onclick="exportarComprobantePDF()" class="btn-export">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z"/>
+                        </svg>
+                        Exportar Comprobante PDF
+                    </button>
+                    <button onclick="solicitarRecordatorio()" class="btn-reminder">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        Solicitar Recordatorio
+                    </button>
+                    <button onclick="realizarPago()" class="btn-support">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                            <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.57c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                        </svg>
+                        Contactar para Realizar un Pago
+                    </button>
+                    <button onclick="hacerBackupManual()" class="btn-backup">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                            <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/>
+                        </svg>
+                        Guardar Copia
+                    </button>
+                </div>
+                
+                <!-- SECCIÓN BACKUP -->
+                <div class="backup-section">
+                    <h4>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/>
+                        </svg>
+                        Respaldo de Información
+                    </h4>
+                    <p>Tu información se respalda automáticamente en este dispositivo. También puedes:</p>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button onclick="compartirInformacion()" class="btn btn-info btn-small">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                            </svg>
+                            Compartir Enlace
+                        </button>
+                        <button onclick="verTodosMisCreditos()" class="btn btn-secondary btn-small">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>
+                            </svg>
+                            Ver Todos Mis Créditos
+                        </button>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                        <strong>Importante:</strong> Esta información solo está disponible en este navegador. 
+                        Recomendamos exportar tus comprobantes para mantener un respaldo personal.
+                    </p>
+                </div>
+            `;
+            
+            resultsSection.innerHTML = html;
+            resultsSection.classList.add('active');
+            
+            // Desplazar a resultados
+            resultsSection.scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            // Resaltar cambios recientes
+            setTimeout(() => {
+                const progressFill = document.querySelector('.progress-fill');
+                if (progressFill) {
+                    progressFill.classList.add('pulse');
+                    setTimeout(() => progressFill.classList.remove('pulse'), 2000);
+                }
+            }, 500);
+        }
+
+        function mostrarHistorialPagos(abonos) {
+            // Ordenar por fecha (más reciente primero)
+            const pagosOrdenados = [...abonos].sort((a, b) => 
+                new Date(b.fecha) - new Date(a.fecha)
+            );
+            
+            let html = '';
+            
+            pagosOrdenados.forEach((pago, index) => {
+                html += `
+                    <div class="payment-item ${pago.verificado ? 'verified' : ''}">
+                        <div class="payment-date">
+                            ${new Date(pago.fecha).toLocaleDateString('es-VE', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric'
+                            })}
+                        </div>
+                        <div class="payment-amount">$${pago.monto.toFixed(2)}</div>
+                        <div class="payment-method">${pago.metodo}</div>
+                        <div class="payment-status ${pago.verificado ? 'status-verified' : 'status-pending'}">
+                            ${pago.verificado ? '✓ Verificado' : '⏳ Pendiente'}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+
+        function mostrarSinPagos() {
+            return `
+                <div class="empty-payments">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <h4>No hay pagos registrados</h4>
+                    <p>Este crédito aún no tiene pagos registrados.</p>
+                    <button onclick="realizarPago()" class="btn btn-primary" style="margin-top: 10px;">
+                        Contactar para realizar un pago
+                    </button>
+                </div>
+            `;
+        }
+
+        // ===== FUNCIONES DE EXPORTACIÓN PDF =====
+        function exportarComprobantePDF() {
+            if (!creditoActual) {
+                mostrarNotificacion('No hay crédito seleccionado', 'warning');
+                return;
+            }
+            
+            try {
+                // Calcular valores
+                const totalPagado = creditoActual.abonos ? 
+                    creditoActual.abonos.reduce((sum, pago) => sum + pago.monto, 0) : 0;
+                const saldoPendiente = creditoActual.totalUSD - totalPagado;
+                const porcentajePagado = ((totalPagado / creditoActual.totalUSD) * 100).toFixed(1);
+                
+                // Formatear número de orden para mostrar
+                let numeroOrdenDisplay = creditoActual.numeroOrden;
+                if (creditoActual.numeroOrden.startsWith('CR') || creditoActual.numeroOrden.startsWith('MC')) {
+                    numeroOrdenDisplay = creditoActual.numeroOrden.replace(/^(CR|MC)/, '$1 ');
+                }
+                
+                // Crear contenido HTML para el PDF (INCLUYENDO PRODUCTOS)
+                const contenidoHTML = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Comprobante ${numeroOrdenDisplay}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #D4A017; padding-bottom: 20px; }
+                            .logo { color: #D4A017; font-size: 24px; font-weight: bold; }
+                            .order-number { font-size: 20px; color: #8B4513; margin: 10px 0; }
+                            .section { margin-bottom: 20px; }
+                            .section-title { background: #f5f5f5; padding: 10px; font-weight: bold; border-left: 4px solid #D4A017; }
+                            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+                            .info-item { padding: 10px; border-bottom: 1px solid #eee; }
+                            .total-row { display: flex; justify-content: space-between; margin: 10px 0; font-weight: bold; }
+                            .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #ccc; text-align: center; font-size: 12px; color: #666; }
+                            .dual-currency { margin: 5px 0; }
+                            .currency-usd { color: #D4A017; font-weight: bold; }
+                            .currency-ves { color: #8B4513; font-size: 0.9em; }
+                            .products-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+                            .products-table th { background: #f5f5f5; padding: 10px; text-align: left; border-bottom: 2px solid #D4A017; }
+                            .products-table td { padding: 8px; border-bottom: 1px solid #eee; }
+                            @media print { body { margin: 0; padding: 10px; } }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <div class="logo">Maní Artesanal DeliSnack</div>
+                            <div class="order-number">${numeroOrdenDisplay}</div>
+                            <div>Comprobante de Crédito</div>
+                            <div style="font-size: 14px; color: #666;">${new Date().toLocaleDateString('es-VE')}</div>
+                        </div>
+                        
+                        <div class="section">
+                            <div class="section-title">Información del Cliente</div>
+                            <div class="info-grid">
+                                <div class="info-item"><strong>Cliente:</strong> ${creditoActual.cliente}</div>
+                                <div class="info-item"><strong>Teléfono:</strong> ${creditoActual.telefono}</div>
+                                <div class="info-item"><strong>Dirección:</strong> ${creditoActual.direccion}</div>
+                                <div class="info-item"><strong>Fecha del pedido:</strong> ${new Date(creditoActual.fecha).toLocaleDateString('es-VE')}</div>
+                            </div>
+                        </div>
+                        
+                        ${creditoActual.productos && creditoActual.productos.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">Productos Comprados</div>
+                                <table class="products-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio Unitario</th>
+                                            <th>Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${(() => {
+                                            // Agrupar productos para el PDF
+                                            const productosAgrupados = {};
+                                            let subtotalTotal = 0;
+                                            
+                                            creditoActual.productos.forEach(producto => {
+                                                const key = producto.nombre;
+                                                if (!productosAgrupados[key]) {
+                                                    productosAgrupados[key] = {
+                                                        nombre: producto.nombre,
+                                                        precio: producto.precio,
+                                                        cantidad: 1,
+                                                        subtotal: producto.precio
+                                                    };
+                                                } else {
+                                                    productosAgrupados[key].cantidad += 1;
+                                                    productosAgrupados[key].subtotal = productosAgrupados[key].precio * productosAgrupados[key].cantidad;
+                                                }
+                                                subtotalTotal += producto.precio;
+                                            });
+                                            
+                                            let filasHTML = '';
+                                            Object.values(productosAgrupados).forEach(producto => {
+                                                filasHTML += `
+                                                    <tr>
+                                                        <td>${producto.nombre}</td>
+                                                        <td>${producto.cantidad}</td>
+                                                        <td>$${producto.precio.toFixed(2)} USD</td>
+                                                        <td>$${producto.subtotal.toFixed(2)} USD</td>
+                                                    </tr>
+                                                `;
+                                            });
+                                            
+                                            // Agregar fila de total
+                                            filasHTML += `
+                                                <tr style="font-weight: bold; background: #f9f9f9;">
+                                                    <td colspan="3" style="text-align: right;">Subtotal productos:</td>
+                                                    <td>$${subtotalTotal.toFixed(2)} USD</td>
+                                                </tr>
+                                            `;
+                                            
+                                            return filasHTML;
+                                        })()}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="section">
+                            <div class="section-title">Resumen Financiero</div>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Total del crédito:</strong>
+                                    <div class="dual-currency">
+                                        <div class="currency-usd">$${creditoActual.totalUSD.toFixed(2)} USD</div>
+                                        <div class="currency-ves">${formatPriceVES(creditoActual.totalUSD)}</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Total pagado:</strong>
+                                    <div class="dual-currency">
+                                        <div class="currency-usd">$${totalPagado.toFixed(2)} USD</div>
+                                        <div class="currency-ves">${formatPriceVES(totalPagado)}</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Saldo pendiente:</strong>
+                                    <div class="dual-currency">
+                                        <div class="currency-usd">$${saldoPendiente.toFixed(2)} USD</div>
+                                        <div class="currency-ves">${formatPriceVES(saldoPendiente)}</div>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Progreso:</strong><br>
+                                    ${porcentajePagado}% pagado
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${creditoActual.abonos && creditoActual.abonos.length > 0 ? `
+                            <div class="section">
+                                <div class="section-title">Historial de Pagos</div>
+                                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                                    <thead>
+                                        <tr style="background: #f5f5f5;">
+                                            <th style="padding: 10px; text-align: left; border-bottom: 2px solid #D4A017;">Fecha</th>
+                                            <th style="padding: 10px; text-align: left; border-bottom: 2px solid #D4A017;">Monto</th>
+                                            <th style="padding: 10px; text-align: left; border-bottom: 2px solid #D4A017;">Método</th>
+                                            <th style="padding: 10px; text-align: left; border-bottom: 2px solid #D4A017;">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${creditoActual.abonos.map(pago => `
+                                            <tr>
+                                                <td style="padding: 8px; border-bottom: 1px solid #eee;">${new Date(pago.fecha).toLocaleDateString('es-VE')}</td>
+                                                <td style="padding: 8px; border-bottom: 1px solid #eee;">$${pago.monto.toFixed(2)}</td>
+                                                <td style="padding: 8px; border-bottom: 1px solid #eee;">${pago.metodo}</td>
+                                                <td style="padding: 8px; border-bottom: 1px solid #eee;">${pago.verificado ? 'Verificado' : 'Pendiente'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="footer">
+                            <p>Maní Artesanal DeliSnack - Sistema de Crédito</p>
+                            <p>WhatsApp: +58 412-3991256 | ${new Date().toLocaleDateString('es-VE')}</p>
+                            <p>Tasa BCV: ${currentExchangeRate ? currentExchangeRate.rate.toFixed(2) + ' VES/USD' : 'No disponible'}</p>
+                        </div>
+                    </body>
+                    </html>
+                `;
+                
+                // Crear ventana para imprimir
+                const ventana = window.open('', '_blank');
+                ventana.document.write(contenidoHTML);
+                ventana.document.close();
+                
+                // Esperar a que cargue el contenido y luego imprimir
+                setTimeout(() => {
+                    ventana.print();
+                }, 500);
+                
+                mostrarNotificacion('Comprobante listo para imprimir/guardar como PDF', 'success');
+                
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+                mostrarNotificacion('Error al generar comprobante', 'error');
+            }
+        }
+
+        // ===== FUNCIONES DE BACKUP =====
+        function hacerBackupAutomatico(credito) {
+            try {
+                const backupData = {
+                    tipo: 'backup_cliente',
+                    fecha: new Date().toISOString(),
+                    credito: credito,
+                    exportadoDesde: window.location.href,
+                    dispositivo: navigator.userAgent
+                };
+                
+                const backupKey = `cliente_backup_${credito.numeroOrden}_${new Date().getTime()}`;
+                localStorage.setItem(backupKey, JSON.stringify(backupData));
+                
+                // Limitar a 10 backups por cliente
+                const clienteBackups = Object.keys(localStorage).filter(k => 
+                    k.startsWith(`cliente_backup_${credito.numeroOrden}`)
+                );
+                
+                if (clienteBackups.length > 10) {
+                    clienteBackups.sort().slice(0, clienteBackups.length - 10).forEach(k => {
+                        localStorage.removeItem(k);
+                    });
+                }
+                
+                backupRealizado = true;
+                console.log('✓ Backup automático realizado para:', credito.numeroOrden);
+                
+            } catch (error) {
+                console.error('Error en backup automático:', error);
+            }
+        }
+
+        function hacerBackupManual() {
+            if (!creditoActual) {
+                mostrarNotificacion('No hay crédito seleccionado', 'warning');
+                return;
+            }
+            
+            hacerBackupAutomatico(creditoActual);
+            mostrarNotificacion('Copia de seguridad creada correctamente', 'success');
+        }
+
+        // ===== FUNCIONES DE COMUNICACIÓN =====
+        function solicitarRecordatorio() {
+            if (!creditoActual) {
+                mostrarNotificacion('No hay crédito seleccionado', 'warning');
+                return;
+            }
+            
+            const totalPagado = creditoActual.abonos ? 
+                creditoActual.abonos.reduce((sum, pago) => sum + pago.monto, 0) : 0;
+            const saldoPendiente = creditoActual.totalUSD - totalPagado;
+            
+            const mensaje = `Hola, soy ${creditoActual.cliente} y quisiera recibir un recordatorio sobre mi pedido al crédito:\n\n` +
+                           `• Número de Orden: ${creditoActual.numeroOrden}\n` +
+                           `• Total del crédito: $${creditoActual.totalUSD.toFixed(2)}\n` +
+                           `• Total pagado: $${totalPagado.toFixed(2)}\n` +
+                           `• Saldo pendiente: $${saldoPendiente.toFixed(2)}\n\n` +
+                           `• Fecha del pedido: ${new Date(creditoActual.fecha).toLocaleDateString('es-VE')}\n\n` +
+                           `Por favor envíenme un recordatorio con las opciones de pago disponibles.`;
+            
+            enviarMensajeWhatsApp(mensaje);
+        }
+
+        function realizarPago() {
+            let mensaje = `Hola, soy ${creditoActual ? creditoActual.cliente : 'cliente'} y quiero realizar un pago.\n\n`;
+            
+            if (creditoActual) {
+                const totalPagado = creditoActual.abonos ? 
+                    creditoActual.abonos.reduce((sum, pago) => sum + pago.monto, 0) : 0;
+                const saldoPendiente = creditoActual.totalUSD - totalPagado;
+                
+                mensaje += `• Número de Orden: ${creditoActual.numeroOrden}\n`;
+                mensaje += `• Total del crédito: $${creditoActual.totalUSD.toFixed(2)}\n`;
+                mensaje += `• Total pagado: $${totalPagado.toFixed(2)}\n`;
+                mensaje += `• Saldo pendiente: $${saldoPendiente.toFixed(2)}\n\n`;
+            }
+            
+            mensaje += `Por favor envíenme la información  para realizar el pago; para así enviar el correspondiente capture de confirmación `;
+            
+            enviarMensajeWhatsApp(mensaje);
+        }
+
+        function contactarSoporte() {
+            let mensaje = 'Hola, necesito soporte con mi pedido en Maní Artesanal DeliSnack.\n\n';
+            
+            if (creditoActual) {
+                mensaje += `• Número de Orden: ${creditoActual.numeroOrden}\n`;
+                mensaje += `• Cliente: ${creditoActual.cliente}\n`;
+            }
+            
+            mensaje += `• Fecha: ${new Date().toLocaleDateString('es-VE')}\n`;
+            mensaje += `• Consulta o problema: `;
+            
+            enviarMensajeWhatsApp(mensaje);
+        }
+
+        function solicitarAyuda() {
+            const mensaje = `Hola, necesito ayuda para consultar mi crédito en Maní Artesanal DeliSnack.\n\n` +
+                           `• No encuentro mi número de orden\n` +
+                           `• No sé cómo usar el sistema de seguimiento\n` +
+                           `• Tengo otra consulta`;
+            
+            enviarMensajeWhatsApp(mensaje);
+        }
+
+        function enviarMensajeWhatsApp(mensaje) {
+            const telefono = '584123991256';
+            const encodedMsg = encodeURIComponent(mensaje);
+            const whatsappLink = `https://wa.me/${telefono}?text=${encodedMsg}`;
+            
+            window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+        }
+
+        function compartirInformacion() {
+            if (!creditoActual) {
+                mostrarNotificacion('No hay crédito seleccionado', 'warning');
+                return;
+            }
+            
+            const url = `${window.location.origin}${window.location.pathname}?order=${creditoActual.numeroOrden}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `Mi Crédito ${creditoActual.numeroOrden} - Maní Artesanal`,
+                    text: `Consulta el estado de mi crédito ${creditoActual.numeroOrden} en Maní Artesanal DeliSnack`,
+                    url: url
+                })
+                .then(() => mostrarNotificacion('Enlace compartido', 'success'))
+                .catch(error => {
+                    console.log('Error sharing:', error);
+                    copiarAlPortapapeles(url);
+                });
+            } else {
+                copiarAlPortapapeles(url);
+            }
+        }
+
+        function copiarAlPortapapeles(texto) {
+            navigator.clipboard.writeText(texto)
+                .then(() => mostrarNotificacion('Enlace copiado al portapapeles', 'success'))
+                .catch(err => {
+                    console.error('Error copying:', err);
+                    // Fallback para navegadores antiguos
+                    const textArea = document.createElement('textarea');
+                    textArea.value = texto;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    mostrarNotificacion('Enlace copiado al portapapeles', 'success');
+                });
+        }
+
+        // ===== FUNCIONES ADICIONALES =====
+        function verTodosMisCreditos() {
+            try {
+                const sistema = JSON.parse(localStorage.getItem('sistemaCreditos') || '{"creditos": []}');
+                
+                if (!creditoActual) {
+                    mostrarNotificacion('Primero busca un crédito', 'warning');
+                    return;
+                }
+                
+                // Buscar créditos del mismo cliente
+                const misCreditos = sistema.creditos.filter(c => 
+                    c.telefono === creditoActual.telefono || 
+                    c.cliente.toLowerCase() === creditoActual.cliente.toLowerCase()
+                );
+                
+                if (misCreditos.length === 0) {
+                    mostrarNotificacion('No se encontraron otros créditos', 'info');
+                    return;
+                }
+                
+                let mensaje = `TUS CRÉDITOS (${misCreditos.length})\n\n`;
+                
+                misCreditos.forEach((credito, index) => {
+                    const totalPagado = credito.abonos ? 
+                        credito.abonos.reduce((sum, pago) => sum + pago.monto, 0) : 0;
+                    const saldoPendiente = credito.totalUSD - totalPagado;
+                    
+                    mensaje += `${index + 1}. ${credito.numeroOrden}\n`;
+                    mensaje += `   Total: $${credito.totalUSD.toFixed(2)}\n`;
+                    mensaje += `   Pagado: $${totalPagado.toFixed(2)}\n`;
+                    mensaje += `   Saldo: $${saldoPendiente.toFixed(2)}\n`;
+                    mensaje += `   Estado: ${credito.estado}\n\n`;
+                });
+                
+                alert(mensaje);
+                
+            } catch (error) {
+                console.error('Error buscando créditos:', error);
+                mostrarNotificacion('Error al buscar créditos', 'error');
+            }
+        }
+
+        function actualizarURL(orderNumber) {
+            const nuevaURL = `${window.location.origin}${window.location.pathname}?order=${orderNumber}`;
+            window.history.replaceState({}, document.title, nuevaURL);
+        }
+
+        function cargarDesdeURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderFromURL = urlParams.get('order');
+            
+            if (orderFromURL) {
+                document.getElementById('order-number').value = orderFromURL.toUpperCase();
+                buscarCredito();
+            }
+        }
+
+        // ===== MANEJO DE ERRORES =====
+        function mostrarError(titulo, detalle) {
+            document.getElementById('error-title').textContent = titulo;
+            document.getElementById('error-detail').textContent = detalle;
+            document.getElementById('error-message').classList.add('active');
+            
+            // Desplazar al error
+            document.getElementById('error-message').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        function mostrarNotificacion(mensaje, tipo = 'info') {
+            const notification = document.getElementById('notification');
+            const icon = document.getElementById('notification-icon');
+            const message = document.getElementById('notification-message');
+            
+            // Cambiar icono según tipo
+            let iconPath = '';
+            switch(tipo) {
+                case 'success':
+                    iconPath = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+                    break;
+                case 'error':
+                    iconPath = 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z';
+                    break;
+                case 'warning':
+                    iconPath = 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z';
+                    break;
+                default:
+                    iconPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z';
+            }
+            
+            icon.innerHTML = `<path d="${iconPath}"/>`;
+            message.textContent = mensaje;
+            
+            notification.className = `notification ${tipo}`;
+            notification.style.display = 'flex';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // ===== INICIALIZACIÓN =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar desde URL si existe
+            cargarDesdeURL();
+            
+            // Configurar enter en input
+            document.getElementById('order-number').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buscarCredito();
+                }
+            });
+            
+            // Auto-focus en input
+            if (!window.location.search.includes('order=')) {
+                document.getElementById('order-number').focus();
+            }
+            
+            // Verificar si hay backups del cliente
+            verificarBackupsExistentes();
+            
+            // Cargar tasa BCV
+            updateExchangeRate();
+            
+            // Actualizar tasa cada 30 minutos
+            setInterval(updateExchangeRate, 30 * 60 * 1000);
+            
+            console.log('Sistema de seguimiento de crédito cargado');
+        });
+
+        function verificarBackupsExistentes() {
+            const backupKeys = Object.keys(localStorage).filter(k => k.startsWith('cliente_backup_'));
+            
+            if (backupKeys.length > 0) {
+                console.log(`Se encontraron ${backupKeys.length} backups de cliente`);
+            }
+        }
+
+        // ===== VALIDACIÓN DE INPUT =====
+        document.getElementById('order-number').addEventListener('input', function(e) {
+            // Auto-mayúsculas
+            this.value = this.value.toUpperCase();
+            
+            // Limitar caracteres
+            if (this.value.length > 13) {
+                this.value = this.value.substring(0, 13);
+            }
+            
+            // Permitir espacios pero validar sin espacios
+            // El usuario puede escribir con o sin espacio, la validación lo normaliza
+        });
+    </script>
+</body>
+</html>

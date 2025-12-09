@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#D4A017">
+    <title>Cigarrillos Premium | Distribuidor Autorizado</title>
+    <meta name="description" content="Distribuidor autorizado de cigarrillos premium. Lucky Strike, Pall Mall, Belmont, Viceroy y más. Delivery en toda Venezuela.">
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        :root {
+            --primary: #D4A017;
+            --primary-light: #FFD700;
+            --primary-dark: #B8860B;
+            --secondary: #8B4513;
+            --secondary-light: #A0522D;
+            --accent: #FF6347;
+            --accent-light: #FFA07A;
+            --success: #2E8B57;
+            --bg-body: #FFF8E1;
+            --bg-card: #FFFFFF;
+            --text-main: #333333;
+            --text-light: #666666;
+            --shadow: 0 10px 30px rgba(212, 160, 23, 0.15);
+            --shadow-light: 0 5px 15px rgba(212, 160, 23, 0.1);
+            --border-radius: 20px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        /* MODAL DE CRÉDITO - RESPONSIVE Y ACCESIBLE */
+        .credit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .credit-modal.active {
+            display: flex;
+        }
+
+        .credit-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            margin: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .credit-modal h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+
+        .credit-modal p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .credit-modal {
+                padding: 15px;
+                align-items: center;
+            }
+            
+            .credit-modal-content {
+                padding: 20px;
+                max-height: 85vh;
+                margin: 0;
+            }
+            
+            .credit-modal h3 {
+                font-size: 1.4rem;
+            }
+            
+            .payment-options {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .order-number-display {
+                font-size: 1rem;
+                padding: 10px;
+                word-break: break-all;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .credit-modal {
+                padding: 10px;
+            }
+            
+            .credit-modal-content {
+                padding: 15px;
+                max-height: 80vh;
+                border-radius: 15px;
+            }
+            
+            .credit-modal h3 {
+                font-size: 1.2rem;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-buttons button {
+                width: 100%;
+            }
+        }
+
+        .payment-option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .payment-option:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 160, 23, 0.1);
+        }
+
+        .payment-option.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(212, 160, 23, 0.05) 0%, rgba(139, 69, 19, 0.05) 100%);
+            box-shadow: 0 5px 15px rgba(212, 160, 23, 0.1);
+        }
+
+        .payment-option.credit-option.selected {
+            border-color: var(--primary-dark);
+            background: linear-gradient(135deg, rgba(212, 160, 23, 0.1) 0%, rgba(139, 69, 19, 0.1) 100%);
+        }
+
+        .payment-option svg {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .payment-option span {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .payment-option small {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .credit-info {
+            margin: 20px 0;
+            animation: fadeIn 0.5s ease;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .alert-success strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .order-number-display {
+            display: block;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+            border: 2px dashed #28a745;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .credit-instructions {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .credit-instructions h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .credit-instructions ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .credit-instructions li {
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-buttons .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-buttons .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .modal-buttons .btn-confirm {
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .modal-buttons .btn-confirm:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-confirm:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* MODAL DE RESUMEN DEL PEDIDO */
+        .order-summary-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .order-summary-modal.active {
+            display: flex;
+        }
+
+        .order-summary-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .order-summary-header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+
+        .order-number-big {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .order-details-grid {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .order-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .order-section h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-products-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .order-product-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-product-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-totals {
+            background: linear-gradient(135deg, rgba(212, 160, 23, 0.1) 0%, rgba(139, 69, 19, 0.1) 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .total-row.grand-total {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid var(--primary-light);
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 248, 225, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary);
+        }
+
+        .logo-svg {
+            width: 50px;
+            height: 50px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .brand-tagline {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* BANNER TASA BCV */
+        .exchange-rate-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 12px 0;
+            text-align: center;
+            position: relative;
+            z-index: 99;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .exchange-rate-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .rate-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rate-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .rate-value {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .rate-update {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .btn-update-rate {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-update-rate:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        .rate-loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255, 248, 225, 0.9) 0%, rgba(255, 240, 200, 0.8) 100%);
+            padding: 40px 20px;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            z-index: 2;
+        }
+            
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: var(--text-main);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero h2 {
+            color: var(--secondary);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #8B4513;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 30px auto;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+        }
+
+        .info-banner h3 {
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .info-banner p {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* FILTROS */
+        .category-filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .category-btn {
+            background: white;
+            border: 2px solid var(--primary-light);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* PRODUCTS GRID */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .products-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* TARJETA DE PRODUCTO */
+        .product-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover { 
+            transform: translateY(-8px);
+            box-shadow: var(--shadow);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        /* IMAGENES - VERSIÓN CORREGIDA */
+        .img-container {
+            width: 100%;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .img-container img {
+            width: auto;
+            height: auto;
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .product-card:hover .img-container img {
+            transform: scale(1.05);
+        }
+
+        /* CONTENIDO */
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .p-title {
+            font-weight: bold;
+            margin: 10px 0 5px;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .p-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            min-height: 40px;
+            flex: 1;
+        }
+
+        /* PRECIOS */
+        .price-container {
+            margin-bottom: 15px;
+        }
+
+        .p-price-usd {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .p-price-ves {
+            color: var(--secondary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* SELECTOR CANTIDADES */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .quantity-display {
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .btn-add {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 0;
+            width: 100%;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .btn-add:hover { 
+            background-color: var(--primary-dark); 
+        }
+
+        .btn-add.loading {
+            color: transparent;
+        }
+
+        .btn-add.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s ease infinite;
+        }
+
+        /* CARRITO */
+        .cart-icon-container {
+            position: relative;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .cart-icon-container:active { 
+            transform: scale(0.9); 
+        }
+
+        .cart-svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--text-main);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -2px;
+            right: -5px;
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+        }
+
+        .cart-count.visible { 
+            opacity: 1; 
+        }
+
+        .cart-count.bump { 
+            transform: scale(1.5); 
+        }
+
+        /* STORYTELLING */
+        .about-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 50px 30px;
+            margin: 60px 0;
+            box-shadow: var(--shadow-light);
+        }
+
+        .about-section h3 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .story-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .story-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--primary-light);
+            box-shadow: var(--shadow);
+        }
+
+        .story-text {
+            flex: 1;
+        }
+
+        .story-text p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* FORMULARIO */
+        .order-section-form {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 -5px 30px rgba(0,0,0,0.05);
+            margin-top: 40px;
+            scroll-margin-top: 100px;
+        }
+
+        .cart-list {
+            list-style: none;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #eee;
+            padding-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f9f9f9;
+        }
+
+        .btn-remove {
+            background: #ffebee;
+            color: #d32f2f;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-remove:hover {
+            background: #ffcdd2;
+        }
+
+        .total-row-form {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border 0.3s;
+            font-family: inherit;
+            background: white;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        input.error {
+            border-color: #ff4444;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .input-error-msg {
+            color: #ff4444;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            display: none;
+        }
+
+        .input-error-msg.show {
+            display: block;
+        }
+
+        /* BOTÓN WHATSAPP - MEJORADO */
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-whatsapp:hover {
+            transform: scale(1.02);
+            background-color: #20bd5a;
+        }
+
+        .btn-whatsapp.loading {
+            color: transparent;
+        }
+
+        .btn-whatsapp.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s ease infinite;
+        }
+
+        /* BOTÓN VER MI PEDIDO */
+        .btn-view-order {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 15px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view-order:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 160, 23, 0.3);
+        }
+
+        /* BOTÓN FLOTANTE */
+        .float-btn-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            background: none;
+        }
+
+        .float-btn-container:hover {
+            transform: scale(1.1);
+        }
+
+        .float-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            overflow: hidden;
+            background-color: #fff;
+            position: relative;
+        }
+
+        .float-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 15px;
+            height: 15px;
+            background-color: #25D366;
+            border: 2px solid white;
+            border-radius: 50%;
+            z-index: 5001;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 5px rgba(37, 211, 102, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+
+        /* GLOBO DE CHAT */
+        .chat-bubble {
+            position: fixed;
+            right: 85px;
+            top: 50%;
+            transform: translateY(-50%) translateX(20px);
+            background: #ffffff;
+            color: #333333;
+            padding: 12px 20px;
+            border-radius: 20px 20px 0 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5000;
+            max-width: 200px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .float-btn-container:hover .chat-bubble {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* BOTÓN ADMIN FLOTANTE */
+        .admin-btn-fixed {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 3px solid white;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 5000;
+            transition: all 0.3s ease;
+            padding: 0;
+            margin: 0;
+            outline: none;
+            user-select: none;
+        }
+
+        .admin-btn-fixed:hover {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+            transform: scale(1.1);
+        }
+
+        .admin-btn-fixed:active {
+            transform: scale(0.95);
+        }
+
+        .admin-badge-fixed {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            padding: 0 4px;
+            pointer-events: none;
+            animation: pulse 2s infinite;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        .toast.warning {
+            background: #ff9800;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            margin-top: 60px;
+            background: white;
+            border-radius: 25px 25px 0 0;
+            border-top: 3px solid var(--primary-light);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .social-links a:hover {
+            transform: scale(1.1);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero h2 { font-size: 1.6rem; }
+            .hero p { font-size: 1.1rem; }
+            
+            .img-container { height: 280px; }
+            .products-grid { gap: 20px; }
+            
+            .story-content { flex-direction: column; text-align: center; }
+            .story-image { width: 120px; height: 120px; }
+            
+            .exchange-rate-content { flex-direction: column; gap: 10px; }
+            
+            .credit-modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .chat-bubble {
+                right: 75px;
+                padding: 10px 16px;
+                font-size: 0.85rem;
+                max-width: 150px;
+            }
+            
+            .admin-btn-fixed {
+                bottom: 100px;
+                left: 20px;
+                width: 55px;
+                height: 55px;
+            }
+            
+            .float-btn-container {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .img-container { height: 250px; }
+            .product-card { padding: 15px; }
+            
+            .float-btn-container { bottom: 20px; right: 20px; }
+            .float-avatar { width: 60px; height: 60px; }
+            
+            .hero h1 { font-size: 1.8rem; }
+            .hero h2 { font-size: 1.4rem; }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-buttons button {
+                width: 100%;
+            }
+            
+            .chat-bubble {
+                right: 70px;
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                max-width: 120px;
+            }
+            
+            .admin-btn-fixed {
+                bottom: 90px;
+                left: 15px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .float-btn-container {
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+
+        /* CLASE PARA OCULTAR ELEMENTOS */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* ESTILOS PARA NOTIFICACIONES DE VENCIMIENTO */
+        .vencimiento-badge {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+            z-index: 4000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* ADVERTENCIA LEGAL */
+        .legal-warning {
+            background: #f8f9fa;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .legal-warning strong {
+            color: #dc3545;
+        }
+
+        /* ESTILO PARA IMÁGENES CON ERROR */
+        .img-error {
+            width: 100px !important;
+            height: 100px !important;
+            opacity: 0.2 !important;
+            color: var(--primary) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <a href="#" class="brand">
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="40" width="40" height="30" rx="5" fill="#D4A017"/>
+                <rect x="35" y="45" width="30" height="20" rx="3" fill="#8B4513" opacity="0.3"/>
+                <line x1="40" y1="50" x2="60" y2="50" stroke="#8B4513" stroke-width="2"/>
+                <line x1="40" y1="55" x2="60" y2="55" stroke="#8B4513" stroke-width="2"/>
+                <line x1="40" y1="60" x2="60" y2="60" stroke="#8B4513" stroke-width="2"/>
+            </svg>
+            <div class="brand-text">
+                <span class="brand-name">Cigarrillos Premium</span>
+                <span class="brand-tagline">Distribuidor Autorizado</span>
+            </div>
+        </a>
+
+        <button class="cart-icon-container" onclick="scrollToCart()" aria-label="Ver carrito de compras">
+            <svg class="cart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+            </svg>
+            <span id="cart-count" class="cart-count" aria-live="polite">0</span>
+        </button>
+    </header>
+
+    <!-- BANNER TASA BCV -->
+    <div class="exchange-rate-banner">
+        <div class="exchange-rate-content">
+            <div class="rate-item">
+                <span class="rate-label">Tasa BCV:</span>
+                <span class="rate-value" id="currentRate">
+                    <span class="rate-loading"></span> Cargando...
+                </span>
+            </div>
+            <div class="rate-item">
+                <span class="rate-label">Actualizado:</span>
+                <span class="rate-update" id="rateUpdateTime">-</span>
+            </div>
+            <div class="rate-item">
+                <button onclick="updateExchangeRate()" class="btn-update-rate">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    </svg>
+                    Actualizar Tasa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <h1 id="hero-title">Cigarrillos Premium</h1>
+            <h2>Las mejores marcas nacionales e internacionales</h2>
+            <p>Descubre nuestra selección de cigarrillos premium, con entrega rápida en todo el país. Calidad garantizada y servicio confiable.</p>
+            
+            <div class="info-banner">
+                <h3>Entrega Rápida en Todo el País</h3>
+                <p><strong>Envío Gratis</strong> en todas las compras</p>
+                <p><strong>Métodos de pago:</strong> Efectivo, Pago Móvil, Transferencia</p>
+            </div>
+            
+            <div class="legal-warning">
+                <strong>ADVERTENCIA:</strong> Este producto contiene nicotina. La nicotina es una sustancia adictiva. 
+                Prohibida su venta a menores de 18 años.
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <main class="container">
+        <!-- FILTROS -->
+        <div class="category-filters" id="category-filters">
+            <button class="category-btn active" data-category="all">Todos</button>
+            <button class="category-btn" data-category="clasicos">Clásicos</button>
+            <button class="category-btn" data-category="premium">Premium</button>
+            <button class="category-btn" data-category="especiales">Especiales</button>
+            <button class="category-btn" data-category="economicos">Económicos</button>
+        </div>
+        
+        <!-- GRILLA DE PRODUCTOS -->
+        <section aria-labelledby="products-title">
+            <h2 id="products-title" class="sr-only">Nuestros Productos de Cigarrillos</h2>
+            <div class="products-grid" id="products-container"></div>
+        </section>
+
+        <!-- STORYTELLING -->
+        <section class="about-section">
+            <h3>Distribuidor Autorizado</h3>
+            <div class="story-content">
+                <div class="story-text">
+                    <p>"Somos distribuidores autorizados de las principales marcas de cigarrillos, garantizando productos originales y de la más alta calidad."</p>
+                    <p>Ofrecemos entrega rápida y discreta, con atención personalizada y precios competitivos en todo el país. Nuestro compromiso es brindar un servicio confiable y eficiente.</p>
+                    <p>Todos nuestros productos cumplen con los estándares de calidad y están debidamente autorizados para su distribución.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARRITO -->
+        <section class="order-section-form" id="carrito-section" aria-labelledby="cart-title">
+            <h3 id="cart-title">Tu Pedido</h3>
+            
+            <ul class="cart-list" id="cart-list" aria-live="polite">
+                <li style="text-align: center; color: #999; padding: 20px;">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.3; margin-bottom: 10px;" aria-hidden="true">
+                        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                    </svg>
+                    <div>Tu carrito está vacío</div>
+                </li>
+            </ul>
+
+            <div class="total-row-form">
+                <span>Total</span>
+                <span>$<span id="total-price-usd">0</span> / VES <span id="total-price-ves">0</span></span>
+            </div>
+
+            <!-- FORMULARIO -->
+            <h4>Datos de Contacto</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="cliente" class="sr-only">Tu Nombre</label>
+                    <input type="text" id="cliente" placeholder="Tu Nombre *" required aria-required="true">
+                </div>
+                <div class="form-group">
+                    <label for="telefono" class="sr-only">Teléfono</label>
+                    <input type="tel" id="telefono" placeholder="Teléfono: 0412-8031454 *" required maxlength="11" aria-required="true" aria-describedby="telefono-error">
+                    <div id="telefono-error" class="input-error-msg" role="alert">Por favor ingresa un número de teléfono venezolano válido (0412, 0414, 0424, 0416)</div>
+                </div>
+                <div class="form-group">
+                    <label for="direccion" class="sr-only">Dirección de entrega</label>
+                    <input type="text" id="direccion" placeholder="Dirección de entrega *" required aria-required="true">
+                </div>
+                <div class="form-group">
+                    <label for="notas" class="sr-only">Notas adicionales</label>
+                    <textarea id="notas" rows="2" placeholder="Notas adicionales (opcional)"></textarea>
+                </div>
+            </div>
+
+            <div class="legal-warning">
+                <strong>CONFIRMACIÓN DE EDAD:</strong> Al realizar este pedido, confirmas que eres mayor de 18 años y aceptas los términos de venta.
+            </div>
+
+            <button class="btn-whatsapp" onclick="processOrder()" aria-label="Enviar pedido por WhatsApp">
+                <svg width="24" height="24" fill="white" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.008-.57-.008-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                Enviar Pedido por WhatsApp
+            </button>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer role="contentinfo">
+        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="40" width="40" height="30" rx="5" fill="#D4A017"/>
+            <rect x="35" y="45" width="30" height="20" rx="3" fill="#8B4513" opacity="0.3"/>
+            <line x1="40" y1="50" x2="60" y2="50" stroke="#8B4513" stroke-width="2"/>
+        </svg>
+        <p><strong>Cigarrillos Premium Venezuela</strong> - Distribuidor autorizado</p>
+        <p style="font-style: italic; color: var(--primary);">"Calidad y servicio confiable"</p>
+        <p>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: middle; margin-right: 5px;">
+                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.57c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+            </svg>
+            WhatsApp: +58 412-8031454
+        </p>
+        <p><strong>Envío:</strong> Todo Venezuela | <strong>Delivery gratis</strong> en todas las compras</p>
+        
+        <!-- BOTÓN VER MI PEDIDO -->
+        <button class="btn-view-order" onclick="showOrderSummary()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            Ver Mi Pedido Actual
+        </button>
+        
+        <div class="social-links">
+            <a href="https://instagram.com" target="_blank" aria-label="Síguenos en Instagram">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/>
+                </svg>
+                Instagram
+            </a>
+            <a href="https://facebook.com" target="_blank" aria-label="Síguenos en Facebook">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+                Facebook
+            </a>
+            <a href="https://wa.me/584128031454" target="_blank" aria-label="Escríbenos por WhatsApp">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.008-.57-.008-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                WhatsApp
+            </a>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: #999;">
+            © 2026 Cigarrillos Premium Venezuela. Distribuidor autorizado. Caracas Digital Design José Luis Tineo
+        </p>
+        <p style="font-size: 0.8rem; color: #ccc; margin-top: 10px;">
+            Venta prohibida a menores de 18 años. El consumo de este producto es perjudicial para la salud.
+        </p>
+    </footer>
+
+    <!-- BOTÓN FLOTANTE WHATSAPP -->
+    <button class="float-btn-container" onclick="handleFloatClick()" aria-label="Chatear por WhatsApp con atención al cliente">
+        <div class="chat-bubble">¡Hola! ¿Te ayudo?</div>
+        <div class="float-avatar">
+            <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                 alt="Atención al cliente Cigarrillos Premium" 
+                 onerror="this.onerror=null; this.style.display='none'; this.parentElement.innerHTML += '<svg viewBox=\"0 0 100 100\" style=\"width:70px;height:70px;border-radius:50%;border:3px solid white;box-shadow:0 4px 15px rgba(0,0,0,0.3);background:#D4A017\"><circle cx=\"50\" cy=\"50\" r=\"45\" fill=\"#D4A017\"/><text x=\"50\" y=\"55\" text-anchor=\"middle\" fill=\"white\" font-size=\"10\" font-weight=\"bold\">Premium</text></svg>'">
+            <div class="status-dot"></div>
+        </div>
+    </button>
+
+    <!-- NOTIFICACIÓN VENCIMIENTOS -->
+    <div class="vencimiento-badge" id="vencimiento-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        <span id="vencimiento-text">Pedidos pendientes</span>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="alert" aria-live="polite">
+        <span>✓</span>
+        <span id="toast-message">Producto agregado al carrito</span>
+    </div>
+
+    <!-- MODAL CRÉDITO - MEJORADO -->
+    <div id="credit-modal" class="credit-modal">
+        <div class="credit-modal-content">
+            <h3>Método de Pago</h3>
+            <p>Selecciona cómo deseas pagar tu pedido:</p>
+            <div class="payment-options">
+                <button onclick="selectPaymentMethod('contado')" class="payment-option" id="option-contado">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+                    </svg>
+                    <span>Pago de Contado</span>
+                </button>
+                <button onclick="selectPaymentMethod('credito')" class="payment-option credit-option" id="option-credito">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 8H4V6h16v2zm-2-6H6v2h12V2zm4 10v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2zm-6 4l-6-3.27v6.53L16 16z"/>
+                    </svg>
+                    <span>Pedido al Crédito</span>
+                </button>
+            </div>
+            <div class="credit-info" id="credit-info">
+                <div class="alert-success">
+                    <strong>Número de Orden generado</strong>
+                    <span id="order-number-display" class="order-number-display">CR07122025-001</span>
+                    <div class="credit-instructions">
+                        <h4>¿Qué hacer ahora?</h4>
+                        <ol>
+                            <li>1. <strong>COPIA</strong> el número de orden arriba</li>
+                            <li>2. Haz clic en <strong>"Continuar a WhatsApp"</strong></li>
+                            <li>3. En WhatsApp, menciona que es un <strong>pedido al crédito</strong></li>
+                            <li>4. Pega el número de orden en el chat</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeCreditModal()" class="btn-cancel">Cancelar</button>
+                <button onclick="proceedToWhatsApp()" class="btn-confirm" id="proceed-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    Continuar a WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RESUMEN DEL PEDIDO -->
+    <div id="order-summary-modal" class="order-summary-modal">
+        <div class="order-summary-content">
+            <div class="order-summary-header">
+                <h3>Resumen de tu Pedido</h3>
+                <div class="order-number-big" id="summary-order-number">CR07122025-001</div>
+                <div id="summary-order-date">Fecha: 07/12/2025 15:30</div>
+            </div>
+            
+            <div class="order-details-grid">
+                <div class="order-section">
+                    <h4>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        Información del Cliente
+                    </h4>
+                    <div id="summary-customer-info">Cargando...</div>
+                </div>
+                
+                <div class="order-section">
+                    <h4>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        Productos
+                    </h4>
+                    <ul class="order-products-list" id="summary-products-list"></ul>
+                </div>
+                
+                <div class="order-section">
+                    <h4>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        Información Adicional
+                    </h4>
+                    <div id="summary-additional-info">Cargando...</div>
+                </div>
+            </div>
+            
+            <div class="order-totals">
+                <h4>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                    Totales
+                </h4>
+                <div class="total-row">
+                    <span>Subtotal USD:</span>
+                    <span id="summary-subtotal-usd">$0.00</span>
+                </div>
+                <div class="total-row">
+                    <span>Subtotal VES:</span>
+                    <span id="summary-subtotal-ves">VES 0.00</span>
+                </div>
+                <div class="total-row">
+                    <span>Envío:</span>
+                    <span>GRATIS</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>TOTAL:</span>
+                    <span id="summary-total-usd">$0.00</span>
+                </div>
+            </div>
+            
+            <div class="modal-buttons" style="margin-top: 25px;">
+                <button onclick="closeOrderSummary()" class="btn-cancel" style="flex: 0.5;">Cerrar</button>
+                <button onclick="shareOrderSummary()" class="btn-confirm" style="flex: 1.5;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                    </svg>
+                    Compartir Resumen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÓN ADMIN FLOTANTE -->
+    <button class="admin-btn-fixed" onclick="openAdminPanel(event)" 
+            title="Panel de Administración" aria-label="Abrir panel de administración">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+        </svg>
+        <span class="admin-badge-fixed" id="admin-badge">0</span>
+    </button>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        const telefonoWhatsApp = "584128031454";
+        let currentExchangeRate = null;
+        let carrito = [];
+        let categoriaActiva = 'all';
+        let datosPedidoParaCredito = null;
+        let pedidoEsCredito = false;
+        let numeroOrdenCredito = '';
+        let paymentMethodSelected = false;
+        let ultimoPedidoGuardado = null;
+
+        // --- DATOS DE PRODUCTOS (CIGARRILLOS) ---
+        const productos = [
+            { 
+                id: 1, 
+                nombre: "Pall Mall", 
+                precio: 5.00, 
+                imagen: "images/Pallmal_300x300.jpg", 
+                alt: "Cigarrillos Pall Mall",
+                categoria: "clasicos",
+                descripcion: "Pall Mall Classic - Sabor tradicional"
+            },
+            { 
+                id: 2, 
+                nombre: "Lucky Strike Rojo", 
+                precio: 6.00, 
+                imagen: "images/Lucky_Strike_Red_300x300.jpg", 
+                alt: "Lucky Strike Rojo",
+                categoria: "clasicos",
+                descripcion: "Lucky Strike Red - Original American Blend"
+            },
+            { 
+                id: 3, 
+                nombre: "Lucky Strike Cosmic", 
+                precio: 6.50, 
+                imagen: "images/CIGARRILLOS-COSMIC-20UND-LUCKY-STRIKE-300x300.jpg.webp", 
+                alt: "Lucky Strike Cosmic",
+                categoria: "especiales",
+                descripcion: "Lucky Strike Cosmic - Edición especial"
+            },
+            { 
+                id: 4, 
+                nombre: "Belmont 20", 
+                precio: 7.00, 
+                imagen: "images/Belmont_20_300x300.jpg", 
+                alt: "Belmont 20 unidades",
+                categoria: "premium",
+                descripcion: "Belmont 20 unidades - Calidad premium"
+            },
+            { 
+                id: 5, 
+                nombre: "Belmont 10", 
+                precio: 4.00, 
+                imagen: "images/Belmont_10_-300x300.jpg", 
+                alt: "Belmont 10 unidades",
+                categoria: "premium",
+                descripcion: "Belmont 10 unidades - Pack económico"
+            },
+            { 
+                id: 6, 
+                nombre: "Viceroy", 
+                precio: 5.50, 
+                imagen:"images/viceroy.jpg",
+                alt: "Cigarrillos Viceroy",
+                categoria: "clasicos",
+                descripcion: "Viceroy - Sabor intenso"
+            },
+            { 
+                id: 7, 
+                nombre: "Universal", 
+                precio: 4.50, 
+                imagen: "images/UNIVERSAL-300x300.jpg.webp", 
+                alt: "Cigarrillos Universal",
+                categoria: "economicos",
+                descripcion: "Universal - Calidad a buen precio"
+            },
+            { 
+                id: 8, 
+                nombre: "Lucky Strike Nova", 
+                precio: 6.80, 
+                imagen: "images/Lucky_Nova_300x300.jpg", 
+                alt: "Lucky Strike Nova",
+                categoria: "especiales",
+                descripcion: "Lucky Strike Nova - Nueva experiencia"
+            },
+            { 
+                id: 9, 
+                nombre: "Lucky Strike Eclipse", 
+                precio: 7.20, 
+                imagen: "images/LUCKY-STRIKE-ECLIPSE-300x300.png.webp", 
+                alt: "Lucky Strike Eclipse",
+                categoria: "premium",
+                descripcion: "Lucky Strike Eclipse - Edición limitada"
+            }
+        ];
+
+        // ===== SISTEMA DE BACKUP AUTOMÁTICO =====
+        function hacerBackupAutomatico() {
+            try {
+                const fecha = new Date().toLocaleString('es-VE');
+                const backupData = {
+                    fecha: fecha,
+                    carrito: carrito.length,
+                    totalUSD: carrito.reduce((sum, item) => sum + item.precio, 0),
+                    exchangeRate: currentExchangeRate?.rate || 0
+                };
+                
+                // Guardar backup diario
+                const backupKey = `backup_${new Date().toISOString().split('T')[0]}`;
+                localStorage.setItem(backupKey, JSON.stringify(backupData));
+                
+                // Limitar backups a 7 días
+                const backupKeys = Object.keys(localStorage).filter(k => k.startsWith('backup_'));
+                if (backupKeys.length > 7) {
+                    backupKeys.sort().slice(0, backupKeys.length - 7).forEach(k => {
+                        localStorage.removeItem(k);
+                    });
+                }
+                
+                console.log('Backup automático realizado:', fecha);
+            } catch (error) {
+                console.error('Error en backup:', error);
+            }
+        }
+
+        // ===== AUTENTICACIÓN MEJORADA =====
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString(16);
+        }
+
+        function openAdminPanel(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const adminBtn = event.currentTarget;
+            adminBtn.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                adminBtn.style.transform = '';
+            }, 200);
+            
+            const lastLogin = localStorage.getItem('adminLastLogin');
+            const autenticado = localStorage.getItem('adminAutenticado');
+            
+            if (autenticado && lastLogin) {
+                const tiempoTranscurrido = Date.now() - parseInt(lastLogin);
+                const dosHoras = 2 * 60 * 60 * 1000;
+                
+                if (tiempoTranscurrido < dosHoras) {
+                    window.location.href = 'admin-creditos.html';
+                    return;
+                }
+            }
+            
+            let intentos = parseInt(localStorage.getItem('adminIntentos') || '0');
+            
+            if (intentos >= 3) {
+                const bloqueoHasta = localStorage.getItem('adminBloqueoHasta');
+                if (bloqueoHasta && Date.now() < parseInt(bloqueoHasta)) {
+                    const minutosRestantes = Math.ceil((parseInt(bloqueoHasta) - Date.now()) / 60000);
+                    showToast(`Demasiados intentos. Bloqueado por ${minutosRestantes} minutos`, 'error');
+                    return;
+                } else {
+                    localStorage.removeItem('adminIntentos');
+                    localStorage.removeItem('adminBloqueoHasta');
+                    intentos = 0;
+                }
+            }
+            
+            const password = prompt(`PANEL DE ADMINISTRACIÓN\n\nIntento ${intentos + 1} de 3\nIngrese la contraseña:`);
+            
+            if (password === null) return;
+            
+            const hashedInput = hashPassword(password);
+            const storedHash = hashPassword("cigarrillos2024");
+            
+            if (hashedInput === storedHash) {
+                localStorage.setItem('adminAutenticado', 'true');
+                localStorage.setItem('adminLastLogin', Date.now().toString());
+                localStorage.removeItem('adminIntentos');
+                localStorage.removeItem('adminBloqueoHasta');
+                
+                showToast('Acceso concedido. Redirigiendo...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'admin-creditos.html';
+                }, 800);
+                
+            } else if (password !== null) {
+                intentos++;
+                localStorage.setItem('adminIntentos', intentos.toString());
+                
+                if (intentos >= 3) {
+                    const bloqueoHasta = Date.now() + (15 * 60 * 1000);
+                    localStorage.setItem('adminBloqueoHasta', bloqueoHasta.toString());
+                    showToast('Demasiados intentos. Bloqueado por 15 minutos', 'error');
+                } else {
+                    showToast(`Contraseña incorrecta. Intentos restantes: ${3 - intentos}`, 'error');
+                }
+            }
+        }
+
+        // ===== NOTIFICACIONES DE VENCIMIENTO =====
+        function verificarVencimientos() {
+            try {
+                const sistema = JSON.parse(localStorage.getItem('sistemaCreditos') || '{"creditos": []}');
+                const hoy = new Date();
+                
+                let notificaciones = [];
+                
+                sistema.creditos.forEach(credito => {
+                    if (credito.estado === 'pendiente') {
+                        const fechaPedido = new Date(credito.fecha);
+                        const diasTranscurridos = Math.floor((hoy - fechaPedido) / (1000 * 60 * 60 * 24));
+                        
+                        if (diasTranscurridos >= 7 && diasTranscurridos < 14) {
+                            notificaciones.push({
+                                tipo: 'advertencia',
+                                mensaje: `Pedido ${credito.numeroOrden} tiene ${diasTranscurridos} días pendiente`,
+                                cliente: credito.cliente,
+                                dias: diasTranscurridos
+                            });
+                        } else if (diasTranscurridos >= 14) {
+                            notificaciones.push({
+                                tipo: 'urgente',
+                                mensaje: `PEDIDO ${credito.numeroOrden} VENCIDO (${diasTranscurridos} días)`,
+                                cliente: credito.cliente,
+                                dias: diasTranscurridos
+                            });
+                        }
+                    }
+                });
+                
+                return notificaciones;
+            } catch (error) {
+                console.error('Error verificando vencimientos:', error);
+                return [];
+            }
+        }
+
+        function mostrarNotificacionesVencimiento() {
+            const notificaciones = verificarVencimientos();
+            
+            if (notificaciones.length > 0) {
+                const urgentes = notificaciones.filter(n => n.tipo === 'urgente');
+                const advertencias = notificaciones.filter(n => n.tipo === 'advertencia');
+                
+                const badge = document.getElementById('admin-badge');
+                if (badge) {
+                    const totalPendientes = urgentes.length + advertencias.length;
+                    badge.textContent = totalPendientes;
+                    badge.style.display = totalPendientes > 0 ? 'flex' : 'none';
+                    
+                    if (urgentes.length > 0) {
+                        badge.style.backgroundColor = '#dc3545';
+                    }
+                }
+                
+                const vencimientoBadge = document.getElementById('vencimiento-badge');
+                const vencimientoText = document.getElementById('vencimiento-text');
+                
+                if (urgentes.length > 0 && vencimientoBadge && vencimientoText) {
+                    vencimientoText.textContent = `${urgentes.length} pedido(s) vencido(s)`;
+                    vencimientoBadge.style.display = 'flex';
+                    
+                    setTimeout(() => {
+                        vencimientoBadge.style.display = 'none';
+                    }, 10000);
+                }
+            }
+        }
+
+        // --- SISTEMA DE NÚMEROS DE ORDEN UNIFICADO ---
+        const PREFIJOS_ORDEN = {
+            CONTADO: "CP", // Cigarrillos Pago
+            CREDITO: "CC"  // Cigarrillos Crédito
+        };
+
+        function generarNumeroOrden(tipo = 'contado') {
+            const hoy = new Date();
+            const fecha = hoy.toISOString().split('T')[0].replace(/-/g, '').substring(2);
+            const prefijo = tipo === 'credito' ? PREFIJOS_ORDEN.CREDITO : PREFIJOS_ORDEN.CONTADO;
+            
+            let pedidosHoy = JSON.parse(localStorage.getItem('pedidosDelDia') || '{"fecha": "", "contador": 0}');
+            
+            if (pedidosHoy.fecha !== fecha) {
+                pedidosHoy = { fecha: fecha, contador: 0 };
+            }
+            
+            pedidosHoy.contador++;
+            localStorage.setItem('pedidosDelDia', JSON.stringify(pedidosHoy));
+            
+            return `${prefijo}${fecha}-${String(pedidosHoy.contador).padStart(3, '0')}`;
+        }
+
+        // --- FUNCIONES DE TASA BCV ---
+        async function fetchBCVRate() {
+            try {
+                const sources = [
+                    {
+                        url: 'https://pydolarve.org/api/v1/dollar?page=bcv',
+                        key: 'monitors.usd.price'
+                    },
+                    {
+                        url: 'https://api.exchangerate-api.com/v4/latest/USD', 
+                        key: 'rates.VES'
+                    },
+                    {
+                        url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 
+                        key: 'usd.ves'
+                    }
+                ];
+                
+                for (const source of sources) {
+                    try {
+                        const response = await fetch(source.url);
+                        if (response.ok) {
+                            const data = await response.json();
+                            const rate = source.key.split('.').reduce((obj, key) => obj?.[key], data);
+                            if (rate) {
+                                return {
+                                    rate: parseFloat(rate),
+                                    timestamp: new Date().toISOString(),
+                                    source: source.url
+                                };
+                            }
+                        }
+                    } catch (e) {
+                        console.log(`API fallo: ${source.url}`);
+                    }
+                }
+
+                throw new Error('Todas las APIs fallaron');
+            } catch (error) {
+                console.error('Error obteniendo tasa BCV:', error);
+                const savedRate = localStorage.getItem('bcvRate');
+                const savedTime = localStorage.getItem('bcvRateTime');
+                
+                if (savedRate && savedTime) {
+                    return {
+                        rate: parseFloat(savedRate),
+                        timestamp: savedTime,
+                        source: 'Almacenamiento local'
+                    };
+                }
+                
+                return {
+                    rate: 40.50,
+                    timestamp: new Date().toISOString(),
+                    source: 'Tasa por defecto'
+                };
+            }
+        }
+
+        async function updateExchangeRate() {
+            try {
+                const newRate = await fetchBCVRate();
+                currentExchangeRate = newRate;
+                
+                localStorage.setItem('bcvRate', newRate.rate.toString());
+                localStorage.setItem('bcvRateTime', newRate.timestamp);
+                
+                updateRateDisplay();
+                updateAllPrices();
+                
+                showToast('Tasa BCV actualizada correctamente', 'success');
+            } catch (error) {
+                console.error('Error actualizando tasa:', error);
+                showToast('Error actualizando tasa BCV', 'error');
+            }
+        }
+
+        function getVenezuelaTime() {
+            const now = new Date();
+            const venezuelaOffset = -4 * 60;
+            const localOffset = now.getTimezoneOffset();
+            const venezuelaTime = new Date(now.getTime() + (localOffset - venezuelaOffset) * 60000);
+            
+            return venezuelaTime.toLocaleTimeString('es-VE', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function updateRateDisplay() {
+            const rateElement = document.getElementById('currentRate');
+            const timeElement = document.getElementById('rateUpdateTime');
+            
+            if (currentExchangeRate) {
+                rateElement.innerHTML = `VES ${currentExchangeRate.rate.toFixed(2)}`;
+                timeElement.textContent = getVenezuelaTime();
+            } else {
+                rateElement.innerHTML = '<span class="rate-loading"></span> Cargando...';
+                timeElement.textContent = '-';
+            }
+        }
+
+        function formatPriceVES(priceUSD) {
+            if (!currentExchangeRate) return 'VES --';
+            const priceVES = priceUSD * currentExchangeRate.rate;
+            return `VES ${priceVES.toLocaleString('es-VE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+        }
+
+        function updateAllPrices() {
+            const priceElements = document.querySelectorAll('.p-price-ves');
+            priceElements.forEach(el => {
+                const productId = el.closest('.product-card')?.dataset.productId;
+                if (productId) {
+                    const product = productos.find(p => p.id == productId);
+                    if (product) {
+                        el.textContent = formatPriceVES(product.precio);
+                    }
+                }
+            });
+
+            updateCartTotals();
+        }
+
+        // --- FUNCIONES DEL CARRITO ---
+        function guardarCarrito() {
+            try {
+                localStorage.setItem('cigarrillosCarrito', JSON.stringify(carrito));
+            } catch (e) {
+                console.error('Error guardando carrito:', e);
+            }
+        }
+
+        function cargarCarrito() {
+            try {
+                const carritoGuardado = localStorage.getItem('cigarrillosCarrito');
+                if (carritoGuardado) {
+                    carrito = JSON.parse(carritoGuardado);
+                    return true;
+                }
+            } catch (e) {
+                console.error('Error cargando carrito:', e);
+            }
+            return false;
+        }
+
+        function agregar(id) {
+            const prod = productos.find(p => p.id === id);
+            if (!prod) return;
+            
+            const quantity = getQuantity(id);
+            const boton = event.target;
+            
+            setButtonLoading(boton, true);
+            
+            setTimeout(() => {
+                for (let i = 0; i < quantity; i++) {
+                    carrito.push({...prod});
+                }
+                
+                guardarCarrito();
+                actualizarUI();
+                animarContador();
+                showToast(`${quantity} ${prod.nombre} agregado${quantity > 1 ? 's' : ''} al carrito`);
+                resetQuantity(id);
+                
+                setButtonLoading(boton, false);
+            }, 600);
+        }
+
+        function increaseQuantity(productId) {
+            const quantityDisplay = document.getElementById(`quantity-${productId}`);
+            if (quantityDisplay) {
+                let quantity = parseInt(quantityDisplay.textContent) || 1;
+                quantityDisplay.textContent = quantity + 1;
+            }
+        }
+
+        function decreaseQuantity(productId) {
+            const quantityDisplay = document.getElementById(`quantity-${productId}`);
+            if (quantityDisplay) {
+                let quantity = parseInt(quantityDisplay.textContent) || 1;
+                if (quantity > 1) {
+                    quantityDisplay.textContent = quantity - 1;
+                }
+            }
+        }
+
+        function getQuantity(productId) {
+            const quantityDisplay = document.getElementById(`quantity-${productId}`);
+            return quantityDisplay ? parseInt(quantityDisplay.textContent) || 1 : 1;
+        }
+
+        function resetQuantity(productId) {
+            const quantityDisplay = document.getElementById(`quantity-${productId}`);
+            if (quantityDisplay) {
+                quantityDisplay.textContent = '1';
+            }
+        }
+
+        function actualizarUI() {
+            const countBadge = document.getElementById('cart-count');
+            if (countBadge) {
+                countBadge.textContent = carrito.length;
+                if (carrito.length > 0) {
+                    countBadge.classList.add('visible');
+                } else {
+                    countBadge.classList.remove('visible');
+                }
+            }
+
+            const list = document.getElementById('cart-list');
+            const totalUSDSpan = document.getElementById('total-price-usd');
+            const totalVESSpan = document.getElementById('total-price-ves');
+            
+            if (list) {
+                list.innerHTML = '';
+                
+                if (carrito.length === 0) {
+                    list.innerHTML = `
+                        <li style="text-align: center; color: #999; padding: 20px;">
+                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.3; margin-bottom: 10px;" aria-hidden="true">
+                                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                            </svg>
+                            <div>Tu carrito está vacío</div>
+                        </li>
+                    `;
+                } else {
+                    const productosAgrupados = {};
+                    carrito.forEach(item => {
+                        if (!productosAgrupados[item.id]) {
+                            productosAgrupados[item.id] = {
+                                producto: item,
+                                cantidad: 1
+                            };
+                        } else {
+                            productosAgrupados[item.id].cantidad++;
+                        }
+                    });
+
+                    Object.values(productosAgrupados).forEach((grupo, index) => {
+                        const subtotal = grupo.producto.precio * grupo.cantidad;
+                        
+                        const li = document.createElement('li');
+                        li.className = 'cart-item';
+                        li.innerHTML = `
+                            <div>
+                                <span>${grupo.producto.nombre} ${grupo.cantidad > 1 ? `(${grupo.cantidad})` : ''}</span>
+                            </div>
+                            <div style="display:flex; align-items:center;">
+                                <strong>$${subtotal.toFixed(2)}</strong>
+                                <button class="btn-remove" onclick="eliminarProducto(${index})" aria-label="Eliminar ${grupo.producto.nombre} del carrito">✕</button>
+                            </div>
+                        `;
+                        list.appendChild(li);
+                    });
+                }
+            }
+            
+            updateCartTotals();
+        }
+
+        function updateCartTotals() {
+            const totalUSD = carrito.reduce((sum, item) => sum + item.precio, 0);
+            const totalUSDSpan = document.getElementById('total-price-usd');
+            const totalVESSpan = document.getElementById('total-price-ves');
+            
+            if (totalUSDSpan) totalUSDSpan.textContent = totalUSD.toFixed(2);
+            if (totalVESSpan) {
+                totalVESSpan.textContent = currentExchangeRate ? 
+                    (totalUSD * currentExchangeRate.rate).toFixed(2) : '0';
+            }
+        }
+
+        function eliminarProducto(index) {
+            if (confirm('¿Eliminar este producto del carrito?')) {
+                const productosAgrupados = {};
+                carrito.forEach(item => {
+                    if (!productosAgrupados[item.id]) {
+                        productosAgrupados[item.id] = [];
+                    }
+                    productosAgrupados[item.id].push(item);
+                });
+                
+                const keys = Object.keys(productosAgrupados);
+                if (keys[index]) {
+                    const idAEliminar = keys[index];
+                    carrito = carrito.filter(item => item.id != idAEliminar);
+                }
+                
+                guardarCarrito();
+                actualizarUI();
+                showToast('Producto eliminado del carrito');
+            }
+        }
+
+        function animarContador() {
+            const badge = document.getElementById('cart-count');
+            if (badge) {
+                badge.classList.remove('bump');
+                void badge.offsetWidth;
+                badge.classList.add('bump');
+            }
+        }
+
+        function scrollToCart() {
+            const cartSection = document.getElementById('carrito-section');
+            if (cartSection) {
+                cartSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+			function renderizarProductos(categoria = 'all') {
+    const container = document.getElementById('products-container');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    const productosFiltrados = categoria === 'all' 
+        ? productos 
+        : productos.filter(prod => prod.categoria === categoria);
+    
+    productosFiltrados.forEach(prod => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.dataset.productId = prod.id;
+        
+        // HTML SIMPLE - SIN onerror problemático
+        card.innerHTML = `
+            <div class="product-badge">Premium</div>
+            <div class="img-container">
+                <img src="${prod.imagen}" alt="${prod.alt}" loading="lazy">
+            </div>
+            <div class="card-content">
+                <div class="p-title">${prod.nombre}</div>
+                <div class="p-description">${prod.descripcion}</div>
+                <div class="price-container">
+                    <div class="p-price-usd">$${prod.precio.toFixed(2)}</div>
+                    <div class="p-price-ves">${formatPriceVES(prod.precio)}</div>
+                </div>
+                <div class="quantity-selector">
+                    <button class="quantity-btn" onclick="decreaseQuantity(${prod.id})" aria-label="Reducir cantidad">-</button>
+                    <span class="quantity-display" id="quantity-${prod.id}">1</span>
+                    <button class="quantity-btn" onclick="increaseQuantity(${prod.id})" aria-label="Aumentar cantidad">+</button>
+                </div>
+                <button class="btn-add" onclick="agregar(${prod.id})" aria-label="Agregar ${prod.nombre} al carrito">AGREGAR</button>
+            </div>
+        `;
+        
+        // Manejo de error de imagen en JavaScript (NO en HTML)
+        const img = card.querySelector('img');
+        img.onerror = function() {
+            console.log('Error cargando imagen:', this.src);
+            this.style.display = 'none';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'img-error');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'currentColor');
+            svg.innerHTML = '<path d="M21 5v14H3V5h18m0-2H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 10.5h-2v2h2v-2zm0-4h-2v2h2v-2zm0-4h-2v2h2v-2z"/>';
+            this.parentElement.appendChild(svg);
+        };
+        
+        container.appendChild(card);
+    });
+}
+
+        // --- VALIDACIÓN TELÉFONO VENEZUELA ---
+        function validarTelefonoVenezolano(telefono) {
+            const numeroLimpio = telefono.replace(/\s/g, '').replace(/-/g, '');
+            
+            const patrones = [
+                /^(0412|0414|0424|0416|0426)\d{7}$/,
+                /^0(212|242|241|243|251|252|253|254|255|256|257|258|259|261|262|263|264|265|266|267|268|269|271|272|273|274|275|276|277|278|279|281|282|283|284|285|286|287|288|289|291|292|293|294|295|296|297|298|299)\d{7}$/
+            ];
+            
+            return patrones.some(patron => patron.test(numeroLimpio));
+        }
+
+        // --- SISTEMA DE PEDIDOS ---
+        function guardarPedidoEnSistema(pedidoData) {
+            try {
+                const sistema = JSON.parse(localStorage.getItem('sistemaPedidos') || '{"pedidos": []}');
+                
+                const nuevoPedido = {
+                    id: Date.now(),
+                    numeroOrden: pedidoData.numeroOrden,
+                    cliente: pedidoData.cliente,
+                    telefono: pedidoData.telefono,
+                    direccion: pedidoData.direccion,
+                    totalUSD: pedidoData.totalUSD,
+                    totalVES: pedidoData.totalVES,
+                    fecha: new Date().toISOString(),
+                    tipo: pedidoData.tipo,
+                    estado: 'pendiente',
+                    productos: pedidoData.carrito.map(item => ({
+                        nombre: item.nombre,
+                        precio: item.precio,
+                        cantidad: 1
+                    })),
+                    notas: pedidoData.notas || '',
+                    abonos: pedidoData.tipo === 'credito' ? [] : undefined,
+                    saldoPendiente: pedidoData.tipo === 'credito' ? pedidoData.totalUSD : 0
+                };
+                
+                sistema.pedidos.push(nuevoPedido);
+                localStorage.setItem('sistemaPedidos', JSON.stringify(sistema));
+                
+                // Guardar como último pedido para mostrar en resumen
+                localStorage.setItem('ultimoPedido', JSON.stringify(nuevoPedido));
+                ultimoPedidoGuardado = nuevoPedido;
+                
+                // Si es crédito, también guardar en sistema de créditos
+                if (pedidoData.tipo === 'credito') {
+                    const sistemaCreditos = JSON.parse(localStorage.getItem('sistemaCreditos') || '{"creditos": []}');
+                    sistemaCreditos.creditos.push({
+                        ...nuevoPedido,
+                        estado: 'pendiente'
+                    });
+                    localStorage.setItem('sistemaCreditos', JSON.stringify(sistemaCreditos));
+                    mostrarNotificacionesVencimiento();
+                }
+                
+                console.log('Pedido guardado:', nuevoPedido);
+                return nuevoPedido;
+                
+            } catch (error) {
+                console.error('Error guardando pedido:', error);
+                return null;
+            }
+        }
+
+        // --- MODAL DE CRÉDITO - FUNCIONES MEJORADAS ---
+        function processOrder() {
+            if (carrito.length === 0) {
+                showToast("¡El carrito está vacío! Agrega productos primero", "error");
+                return;
+            }
+            
+            const cliente = document.getElementById('cliente').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const direccion = document.getElementById('direccion').value.trim();
+            const notas = document.getElementById('notas').value.trim();
+            const totalUSD = carrito.reduce((sum, item) => sum + item.precio, 0);
+            const totalVES = currentExchangeRate ? totalUSD * currentExchangeRate.rate : 0;
+            
+            if (!cliente || !telefono || !direccion) {
+                showToast("Por favor completa todos los campos obligatorios", "error");
+                return;
+            }
+            
+            if (!validarTelefonoVenezolano(telefono)) {
+                showToast("Por favor ingresa un número de teléfono venezolano válido", "error");
+                document.getElementById('telefono-error').classList.add('show');
+                document.getElementById('telefono').classList.add('error');
+                document.getElementById('telefono').focus();
+                return;
+            }
+            
+            datosPedidoParaCredito = {
+                cliente,
+                telefono,
+                direccion,
+                notas,
+                totalUSD,
+                totalVES,
+                carrito: [...carrito],
+                exchangeRate: currentExchangeRate
+            };
+            
+            resetCreditModal();
+            showCreditModal();
+        }
+
+        function showCreditModal() {
+            document.getElementById('credit-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCreditModal() {
+            document.getElementById('credit-modal').classList.remove('active');
+            document.body.style.overflow = '';
+            datosPedidoParaCredito = null;
+            pedidoEsCredito = false;
+            paymentMethodSelected = false;
+        }
+
+        function resetCreditModal() {
+            pedidoEsCredito = false;
+            paymentMethodSelected = false;
+            numeroOrdenCredito = '';
+            
+            document.getElementById('option-contado').classList.remove('selected');
+            document.getElementById('option-credito').classList.remove('selected');
+            
+            document.getElementById('credit-info').style.display = 'none';
+            
+            document.getElementById('proceed-btn').disabled = true;
+        }
+
+        function selectPaymentMethod(metodo) {
+            pedidoEsCredito = (metodo === 'credito');
+            paymentMethodSelected = true;
+            
+            document.getElementById('option-contado').classList.remove('selected');
+            document.getElementById('option-credito').classList.remove('selected');
+            
+            const selectedBtn = document.getElementById(`option-${metodo}`);
+            selectedBtn.classList.add('selected');
+            
+            numeroOrdenCredito = generarNumeroOrden(metodo);
+            
+            if (datosPedidoParaCredito) {
+                datosPedidoParaCredito.numeroOrden = numeroOrdenCredito;
+                datosPedidoParaCredito.tipo = metodo;
+            }
+            
+            const creditInfo = document.getElementById('credit-info');
+            if (pedidoEsCredito) {
+                document.getElementById('order-number-display').textContent = numeroOrdenCredito;
+                creditInfo.style.display = 'block';
+            } else {
+                creditInfo.style.display = 'none';
+            }
+            
+            document.getElementById('proceed-btn').disabled = false;
+        }
+
+        function proceedToWhatsApp() {
+            if (!datosPedidoParaCredito || !paymentMethodSelected) {
+                showToast("Por favor selecciona un método de pago", "error");
+                return;
+            }
+            
+            const pedidoGuardado = guardarPedidoEnSistema(datosPedidoParaCredito);
+            
+            if (pedidoGuardado) {
+                const mensaje = crearMensajeWhatsApp(datosPedidoParaCredito);
+                
+                carrito = [];
+                guardarCarrito();
+                actualizarUI();
+                document.getElementById('cliente').value = '';
+                document.getElementById('telefono').value = '';
+                document.getElementById('direccion').value = '';
+                document.getElementById('notas').value = '';
+                
+                closeCreditModal();
+                
+                showToast('Pedido preparado para enviar por WhatsApp', 'success');
+                
+                enviarPorWhatsApp(mensaje);
+            }
+        }
+
+        function crearMensajeWhatsApp(pedidoData) {
+            let msg = `PEDIDO CIGARRILLOS PREMIUM\n`;
+            msg += `Número de Orden: ${pedidoData.numeroOrden}\n`;
+            msg += `Fecha: ${new Date().toLocaleDateString('es-VE')}\n`;
+            msg += `Hora: ${new Date().toLocaleTimeString('es-VE', {hour: '2-digit', minute:'2-digit'})}\n`;
+            msg += `═══════════════════════════\n\n`;
+            
+            msg += `INFORMACIÓN DEL CLIENTE\n`;
+            msg += `Nombre: ${pedidoData.cliente}\n`;
+            msg += `Teléfono: ${pedidoData.telefono}\n`;
+            msg += `Dirección: ${pedidoData.direccion}\n`;
+            
+            if (pedidoData.notas) {
+                msg += `Notas: ${pedidoData.notas}\n`;
+            }
+            
+            msg += `\nDETALLE DEL PEDIDO\n`;
+            msg += `═══════════════════════════\n`;
+            
+            const productosAgrupados = {};
+            pedidoData.carrito.forEach(item => {
+                if (!productosAgrupados[item.id]) {
+                    productosAgrupados[item.id] = {
+                        producto: item,
+                        cantidad: 1
+                    };
+                } else {
+                    productosAgrupados[item.id].cantidad++;
+                }
+            });
+            
+            Object.values(productosAgrupados).forEach(grupo => {
+                const subtotal = grupo.producto.precio * grupo.cantidad;
+                msg += `${grupo.producto.nombre}`;
+                if (grupo.cantidad > 1) {
+                    msg += ` (x${grupo.cantidad})`;
+                }
+                msg += ` - $${subtotal.toFixed(2)} USD\n`;
+            });
+            
+            msg += `\nRESUMEN DE PAGO\n`;
+            msg += `═══════════════════════════\n`;
+            msg += `Subtotal: $${pedidoData.totalUSD.toFixed(2)} USD\n`;
+            msg += `Envío: GRATIS\n`;
+            msg += `TOTAL: $${pedidoData.totalUSD.toFixed(2)} USD\n`;
+            
+            if (currentExchangeRate) {
+                const totalVES = pedidoData.totalUSD * currentExchangeRate.rate;
+                msg += `Total en Bs: ${totalVES.toLocaleString('es-VE', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })} VES\n`;
+            }
+            
+            msg += `\nINFORMACIÓN ADICIONAL\n`;
+            msg += `═══════════════════════════\n`;
+            msg += `Tiempo de entrega: 24-48 horas\n`;
+            msg += `Métodos de pago: Efectivo, Pago Móvil, Transferencia\n`;
+            
+            if (pedidoData.tipo === 'credito') {
+                msg += `\nPEDIDO AL CRÉDITO\n`;
+                msg += `═══════════════════════════\n`;
+                msg += `Estado: PENDIENTE DE PAGO\n`;
+                
+            } else {
+                msg += `TIPO: PAGO DE CONTADO\n`;
+                msg += `Estado: PENDIENTE DE ENVÍO\n`;
+                msg += `\nPor favor incluye en tu mensaje el número de tu operación bancaria (Pago Móvil o Transferencia)\n`;
+            }
+            
+            msg += `\n═══════════════════════════\n`;
+            msg += `¡Gracias por tu compra!\n`;
+            msg += `Tu pedido será procesado en breve.\n`;
+            msg += `Te notificaremos cuando esté en camino.`;
+            
+            return msg;
+        }
+
+        function enviarPorWhatsApp(mensaje) {
+            const encodedMsg = encodeURIComponent(mensaje);
+            const whatsappLink = `https://wa.me/${telefonoWhatsApp}?text=${encodedMsg}`;
+            
+            setTimeout(() => {
+                window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+            }, 300);
+        }
+
+        // --- MODAL RESUMEN DEL PEDIDO ---
+        function showOrderSummary() {
+            // Cargar último pedido guardado
+            const ultimoPedido = JSON.parse(localStorage.getItem('ultimoPedido') || '{}');
+            
+            if (!ultimoPedido || !ultimoPedido.numeroOrden) {
+                showToast("No hay pedidos recientes para mostrar", "warning");
+                return;
+            }
+            
+            // Actualizar información en el modal
+            document.getElementById('summary-order-number').textContent = ultimoPedido.numeroOrden;
+            
+            const fechaPedido = new Date(ultimoPedido.fecha);
+            document.getElementById('summary-order-date').textContent = 
+                `Fecha: ${fechaPedido.toLocaleDateString('es-VE')} ${fechaPedido.toLocaleTimeString('es-VE', {hour: '2-digit', minute:'2-digit'})}`;
+            
+            // Información del cliente
+            document.getElementById('summary-customer-info').innerHTML = `
+                <div><strong>Cliente:</strong> ${ultimoPedido.cliente}</div>
+                <div><strong>Teléfono:</strong> ${ultimoPedido.telefono}</div>
+                <div><strong>Dirección:</strong> ${ultimoPedido.direccion}</div>
+                ${ultimoPedido.notas ? `<div><strong>Notas:</strong> ${ultimoPedido.notas}</div>` : ''}
+            `;
+            
+            // Productos
+            const productsList = document.getElementById('summary-products-list');
+            productsList.innerHTML = '';
+            
+            ultimoPedido.productos.forEach((producto, index) => {
+                const li = document.createElement('li');
+                li.className = 'order-product-item';
+                li.innerHTML = `
+                    <span>${producto.nombre}</span>
+                    <span>$${producto.precio.toFixed(2)} USD</span>
+                `;
+                productsList.appendChild(li);
+            });
+            
+            // Información adicional
+            document.getElementById('summary-additional-info').innerHTML = `
+                <div><strong>Tipo de pago:</strong> ${ultimoPedido.tipo === 'credito' ? 'Pedido al Crédito' : 'Pago de Contado'}</div>
+                <div><strong>Estado:</strong> ${ultimoPedido.estado}</div>
+                <div><strong>Tasa BCV:</strong> ${currentExchangeRate ? currentExchangeRate.rate.toFixed(2) : 'N/A'} VES/USD</div>
+            `;
+            
+            // Totales
+            document.getElementById('summary-subtotal-usd').textContent = `$${ultimoPedido.totalUSD.toFixed(2)}`;
+            
+            const totalVES = ultimoPedido.totalUSD * (currentExchangeRate?.rate || 1);
+            document.getElementById('summary-subtotal-ves').textContent = `VES ${totalVES.toLocaleString('es-VE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+            
+            document.getElementById('summary-total-usd').textContent = `$${ultimoPedido.totalUSD.toFixed(2)}`;
+            
+            // Mostrar modal
+            document.getElementById('order-summary-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderSummary() {
+            document.getElementById('order-summary-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function shareOrderSummary() {
+            const orderNumber = document.getElementById('summary-order-number').textContent;
+            const customerName = document.querySelector('#summary-customer-info strong')?.nextSibling?.textContent || '';
+            
+            const shareText = `Resumen de mi pedido ${orderNumber} - Cigarrillos Premium`;
+            const shareUrl = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `Pedido ${orderNumber}`,
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    showToast('Resumen compartido correctamente', 'success');
+                }).catch(err => {
+                    console.log('Error al compartir:', err);
+                    copyOrderSummary();
+                });
+            } else {
+                copyOrderSummary();
+            }
+        }
+
+        function copyOrderSummary() {
+            const orderNumber = document.getElementById('summary-order-number').textContent;
+            const customerInfo = document.getElementById('summary-customer-info').textContent;
+            const products = Array.from(document.querySelectorAll('.order-product-item')).map(item => item.textContent).join('\n');
+            const totals = document.querySelector('.order-totals').textContent;
+            
+            const summaryText = `Pedido: ${orderNumber}\n\n${customerInfo}\n\nProductos:\n${products}\n\n${totals}`;
+            
+            navigator.clipboard.writeText(summaryText).then(() => {
+                showToast('Resumen copiado al portapapeles', 'success');
+            }).catch(err => {
+                console.error('Error al copiar:', err);
+                showToast('Error al copiar el resumen', 'error');
+            });
+        }
+
+        function actualizarContadorPendientes() {
+            try {
+                const sistemaCreditos = JSON.parse(localStorage.getItem('sistemaCreditos') || '{"creditos": []}');
+                const pendientes = sistemaCreditos.creditos.filter(c => c.estado === 'pendiente').length;
+                
+                const badge = document.getElementById('admin-badge');
+                if (badge) {
+                    badge.textContent = pendientes;
+                    badge.style.display = pendientes > 0 ? 'flex' : 'none';
+                }
+            } catch (error) {
+                console.error('Error actualizando contador:', error);
+            }
+        }
+
+        // --- UTILIDADES ---
+        function setButtonLoading(button, isLoading) {
+            if (isLoading) {
+                button.classList.add('loading');
+                button.disabled = true;
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+            }
+        }
+
+        function showToast(mensaje, tipo = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            if (!toast || !toastMessage) return;
+            
+            toastMessage.textContent = mensaje;
+            
+            toast.className = 'toast';
+            if (tipo === 'error') {
+                toast.classList.add('error');
+            } else if (tipo === 'warning') {
+                toast.classList.add('warning');
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function handleFloatClick() {
+            if (carrito.length === 0) {
+                showToast("¡Hola! Agrega algún producto para ayudarte", "success");
+                const productsGrid = document.querySelector('.products-grid');
+                if (productsGrid) {
+                    productsGrid.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            } else {
+                const msg = "¡Hola! Vengo desde la tienda online de Cigarrillos Premium y tengo productos en el carrito. Me gustaría hacer un pedido.\n\n¿Podrías ayudarme?";
+                const encodedMsg = encodeURIComponent(msg);
+                const whatsappLink = `https://wa.me/${telefonoWhatsApp}?text=${encodedMsg}`;
+                window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        // --- FILTROS ---
+        function configurarFiltros() {
+            const botones = document.querySelectorAll('.category-btn');
+            botones.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    botones.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    categoriaActiva = this.dataset.category;
+                    renderizarProductos(categoriaActiva);
+                });
+            });
+        }
+
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', function() {
+            configurarFiltros();
+            renderizarProductos();
+            cargarCarrito();
+            actualizarUI();
+            updateExchangeRate();
+            
+            const telefonoInput = document.getElementById('telefono');
+            if (telefonoInput) {
+                telefonoInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/[^\d\s\-]/g, '');
+                    e.target.value = value;
+                    
+                    const errorMsg = document.getElementById('telefono-error');
+                    errorMsg.classList.remove('show');
+                    e.target.classList.remove('error');
+                });
+            }
+            
+            setInterval(updateExchangeRate, 30 * 60 * 1000);
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeCreditModal();
+                    closeOrderSummary();
+                }
+            });
+            
+            const creditModal = document.getElementById('credit-modal');
+            if (creditModal) {
+                creditModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeCreditModal();
+                    }
+                });
+            }
+            
+            const orderSummaryModal = document.getElementById('order-summary-modal');
+            if (orderSummaryModal) {
+                orderSummaryModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeOrderSummary();
+                    }
+                });
+            }
+            
+            setInterval(hacerBackupAutomatico, 24 * 60 * 60 * 1000);
+            setTimeout(hacerBackupAutomatico, 5000);
+            
+            setInterval(mostrarNotificacionesVencimiento, 60 * 60 * 1000);
+            setTimeout(mostrarNotificacionesVencimiento, 3000);
+            
+            actualizarContadorPendientes();
+            
+            if (!localStorage.getItem('sistemaPedidos')) {
+                localStorage.setItem('sistemaPedidos', JSON.stringify({pedidos: []}));
+            }
+            if (!localStorage.getItem('sistemaCreditos')) {
+                localStorage.setItem('sistemaCreditos', JSON.stringify({creditos: []}));
+            }
+            
+            console.log('Cigarrillos Premium cargado correctamente');
+        });
+
+        // --- PWA ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('ServiceWorker registrado con éxito:', registration.scope);
+                }, function(err) {
+                    console.log('Error al registrar ServiceWorker:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
